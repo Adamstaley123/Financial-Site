@@ -1,0 +1,95 @@
+name: Nightly build
+
+on:
+  schedule:
+    # Off the hour, when GitHub's queue is shorter. SEC finishes the day's updates before this.
+    - cron: "23 3 * * *"
+      timezone: "America/New_York"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Test
+        run: python -m unittest
+      - name: Fetch, build and validate
+        run: python -m pipeline
+        env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  # Runs only if every check above passed. Otherwise the last good version stays live.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  alert:
+    needs: [build, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      DEPLOYED: ${{ needs.deploy.result == 'success' }}
+    steps:
+      - name: Open, update or close the failure issue
+        run: |
+          title="Nightly build failed"
+          issue=$(gh issue list --state open --limit 100 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ "$DEPLOYED" = true ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "Fixed by $RUN_URL"; fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The site still shows the last good version. What went wrong: $RUN_URL"
+          fi
+      - name: Warn before GitHub turns off the schedule
+        run: |
+          # GitHub disables schedules in public repositories after 60 days without activity.
+          title="Nightly builds will stop soon"
+          last=$(gh api "repos/$GH_REPO/commits?per_page=1" --jq '.[0].commit.committer.date')
+          days=$(( ($(date +%s) - $(date -d "$last" +%s)) / 86400 ))
+          issue=$(gh issue list --state open --limit 100 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ "$days" -lt 45 ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "There is a recent commit again."; fi
+          elif [ -z "$issue" ]; then
+            gh issue create --title "$title" --body "The last commit was $days days ago. GitHub stops scheduled runs in a public repository after 60 days without activity. Push any commit to keep them going. If they have already stopped, turn them back on from the Actions tab."
+          fi

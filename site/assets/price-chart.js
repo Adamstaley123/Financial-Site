@@ -1,0 +1,48 @@
+// The only file that knows which company supplies price charts.
+//
+// To switch supplier: add an entry to PROVIDERS, change ACTIVE, and have the pipeline write
+// that supplier's symbol into each company's "chart" object (pipeline/symbols.py).
+// Prices are drawn by the supplier in the reader's browser. We never read or store them.
+
+const PROVIDERS = {
+  tradingview: {
+    name: 'TradingView',
+    script: 'https://widgets.tradingview-widget.com/w/en/tv-mini-chart.js',
+    link: (symbol) => `https://www.tradingview.com/symbols/${symbol.replace(':', '-')}/`,
+    async mount(box, symbol, dark) {
+      await import(this.script);
+      const chart = document.createElement('tv-mini-chart');
+      chart.setAttribute('symbol', symbol);
+      chart.setAttribute('time-frame', '12M');
+      chart.setAttribute('show-time-range', '');
+      chart.setAttribute('show-time-scale', '');
+      chart.setAttribute('theme', dark ? 'dark' : 'light');
+      // The widget draws its own TradingView logo and link. Their terms require both to stay.
+      box.replaceChildren(chart);
+    },
+  },
+};
+const ACTIVE = 'tradingview';
+
+/** Draw a price chart in `box`. `symbols` maps provider id to that provider's symbol. */
+export async function mountPriceChart(box, symbols) {
+  const provider = PROVIDERS[ACTIVE];
+  const symbol = symbols?.[ACTIVE];
+  if (!symbol) {
+    box.classList.remove('price-chart');
+    box.textContent = 'No price chart is available for this company.';
+    return;
+  }
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const draw = () => provider.mount(box, symbol, scheme.matches);
+  try {
+    await draw();
+    scheme.addEventListener('change', draw);
+  } catch {
+    const link = document.createElement('a');
+    link.href = provider.link(symbol);
+    link.textContent = `Open the chart on ${provider.name}`;
+    box.classList.remove('price-chart');
+    box.replaceChildren('The price chart did not load. It may be blocked by your browser or network. ', link);
+  }
+}

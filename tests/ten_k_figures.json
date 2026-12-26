@@ -1,0 +1,374 @@
+{
+ "about": "Read from the 10-K documents on 2026-12-26, in $ millions except per share. Walmart gives no liabilities total: assets less redeemable interest and total equity.",
+ "companies": {
+  "AAPL": {
+   "document": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+   "years": {
+    "FY2026": {
+     "revenue": 478834,
+     "operatingIncome": 158063,
+     "netIncome": 132175,
+     "epsDiluted": 8.98,
+     "operatingCashFlow": 145097,
+     "capex": 9041,
+     "research": 45765,
+     "assets": 404548,
+     "liabilities": 292455,
+     "equity": 112093
+    },
+    "FY2025": {
+     "revenue": 416161,
+     "operatingIncome": 133050,
+     "netIncome": 112010,
+     "epsDiluted": 7.46,
+     "operatingCashFlow": 111482,
+     "capex": 12715,
+     "research": 34550,
+     "assets": 359241,
+     "liabilities": 285508,
+     "equity": 73733
+    },
+    "FY2024": {
+     "revenue": 391035,
+     "operatingIncome": 123216,
+     "netIncome": 93736,
+     "epsDiluted": 6.08,
+     "operatingCashFlow": 118254,
+     "capex": 9447,
+     "research": 31370
+    }
+   }
+  },
+  "GOOGL": {
+   "document": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 402836,
+     "operatingIncome": 129039,
+     "netIncome": 132170,
+     "epsDiluted": 10.81,
+     "operatingCashFlow": 164713,
+     "capex": 91447,
+     "research": 61087,
+     "dividendPerShare": 0.83,
+     "assets": 595281,
+     "liabilities": 180016,
+     "equity": 415265
+    },
+    "FY2024": {
+     "revenue": 350018,
+     "operatingIncome": 112390,
+     "netIncome": 100118,
+     "epsDiluted": 8.04,
+     "operatingCashFlow": 125299,
+     "capex": 52535,
+     "research": 49326,
+     "dividendPerShare": 0.6,
+     "assets": 450256,
+     "liabilities": 125172,
+     "equity": 325084
+    },
+    "FY2023": {
+     "revenue": 307394,
+     "operatingIncome": 84293,
+     "netIncome": 73795,
+     "epsDiluted": 5.8,
+     "operatingCashFlow": 101746,
+     "capex": 32251,
+     "research": 45427
+    }
+   }
+  },
+  "JPM": {
+   "document": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 182447,
+     "netInterestIncome": 95443,
+     "noninterestIncome": 87004,
+     "creditProvision": 14212,
+     "netIncome": 57048,
+     "epsDiluted": 20.02,
+     "dividendPerShare": 5.8,
+     "assets": 4424900,
+     "deposits": 2559320,
+     "liabilities": 4062462,
+     "equity": 362438
+    },
+    "FY2024": {
+     "revenue": 177556,
+     "netInterestIncome": 92583,
+     "noninterestIncome": 84973,
+     "creditProvision": 10678,
+     "netIncome": 58471,
+     "epsDiluted": 19.75,
+     "dividendPerShare": 4.8,
+     "assets": 4002814,
+     "deposits": 2406032,
+     "liabilities": 3658056,
+     "equity": 344758
+    },
+    "FY2023": {
+     "revenue": 158104,
+     "netInterestIncome": 89267,
+     "noninterestIncome": 68837,
+     "creditProvision": 9320,
+     "netIncome": 49552,
+     "epsDiluted": 16.23,
+     "dividendPerShare": 4.1,
+     "assets": 3875393,
+     "deposits": 2400688,
+     "equity": 327878
+    }
+   }
+  },
+  "BRK-B": {
+   "document": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526083899/brka-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 371444,
+     "netIncome": 66968,
+     "operatingCashFlow": 45969,
+     "capex": 20927,
+     "assets": 1222176,
+     "liabilities": 502473,
+     "equity": 717419
+    },
+    "FY2024": {
+     "revenue": 371433,
+     "netIncome": 88995,
+     "operatingCashFlow": 30592,
+     "capex": 18976,
+     "assets": 1153881,
+     "liabilities": 502226,
+     "equity": 649368
+    },
+    "FY2023": {
+     "revenue": 364482,
+     "netIncome": 96223,
+     "operatingCashFlow": 49196,
+     "capex": 19409
+    }
+   }
+  },
+  "JNJ": {
+   "document": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 94193,
+     "netIncome": 26804,
+     "epsDiluted": 11.03,
+     "operatingCashFlow": 24530,
+     "capex": 4832,
+     "research": 14665,
+     "dividendPerShare": 5.14,
+     "assets": 199210,
+     "liabilities": 117666,
+     "equity": 81544
+    },
+    "FY2024": {
+     "revenue": 88821,
+     "netIncome": 14066,
+     "epsDiluted": 5.79,
+     "operatingCashFlow": 24266,
+     "capex": 4424,
+     "research": 17232,
+     "dividendPerShare": 4.91,
+     "assets": 180104,
+     "liabilities": 108614,
+     "equity": 71490
+    },
+    "FY2023": {
+     "revenue": 85159,
+     "netIncome": 35153,
+     "epsDiluted": 13.72,
+     "operatingCashFlow": 22791,
+     "capex": 4543,
+     "research": 15085,
+     "dividendPerShare": 4.7
+    }
+   }
+  },
+  "XOM": {
+   "document": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 332238,
+     "netIncome": 28844,
+     "epsDiluted": 6.7,
+     "operatingCashFlow": 51970,
+     "capex": 28358,
+     "cash": 10681,
+     "assets": 448980,
+     "liabilities": 182354
+    },
+    "FY2024": {
+     "revenue": 349585,
+     "netIncome": 33680,
+     "epsDiluted": 7.84,
+     "operatingCashFlow": 55022,
+     "capex": 24306,
+     "cash": 23029,
+     "assets": 453475,
+     "liabilities": 182869
+    },
+    "FY2023": {
+     "revenue": 344582,
+     "netIncome": 36010,
+     "epsDiluted": 8.89,
+     "operatingCashFlow": 55369,
+     "capex": 21919,
+     "assets": 376317
+    }
+   }
+  },
+  "WMT": {
+   "document": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm",
+   "years": {
+    "FY2026": {
+     "revenue": 713163,
+     "operatingIncome": 29825,
+     "netIncome": 21893,
+     "epsDiluted": 2.73,
+     "operatingCashFlow": 41565,
+     "capex": 26642,
+     "dividendPerShare": 0.94,
+     "assets": 284668,
+     "liabilities": 178488,
+     "equity": 99617
+    },
+    "FY2025": {
+     "revenue": 680985,
+     "operatingIncome": 29348,
+     "netIncome": 19436,
+     "epsDiluted": 2.41,
+     "operatingCashFlow": 36443,
+     "capex": 23783,
+     "dividendPerShare": 0.83,
+     "assets": 260823,
+     "liabilities": 163131,
+     "equity": 91013
+    },
+    "FY2024": {
+     "revenue": 648125,
+     "operatingIncome": 27012,
+     "netIncome": 15511,
+     "epsDiluted": 1.91,
+     "operatingCashFlow": 35726,
+     "capex": 20606,
+     "dividendPerShare": 0.76,
+     "assets": 252399
+    }
+   }
+  },
+  "HD": {
+   "document": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 164683,
+     "operatingIncome": 20890,
+     "netIncome": 14156,
+     "epsDiluted": 14.23,
+     "operatingCashFlow": 16325,
+     "capex": 3679,
+     "dividendPerShare": 9.2,
+     "assets": 105095,
+     "liabilities": 92282,
+     "equity": 12813
+    },
+    "FY2024": {
+     "revenue": 159514,
+     "operatingIncome": 21526,
+     "netIncome": 14806,
+     "epsDiluted": 14.91,
+     "operatingCashFlow": 19810,
+     "capex": 3485,
+     "dividendPerShare": 9.0,
+     "assets": 96119,
+     "liabilities": 89479,
+     "equity": 6640
+    },
+    "FY2023": {
+     "revenue": 152669,
+     "operatingIncome": 21689,
+     "netIncome": 15143,
+     "epsDiluted": 15.11,
+     "operatingCashFlow": 21172,
+     "capex": 3226,
+     "dividendPerShare": 8.36,
+     "equity": 1044
+    }
+   }
+  },
+  "CAT": {
+   "document": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/cat-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 67589,
+     "operatingIncome": 11151,
+     "netIncome": 8884,
+     "epsDiluted": 18.81,
+     "operatingCashFlow": 11739,
+     "capex": 2821,
+     "research": 2148,
+     "assets": 98585,
+     "liabilities": 77267,
+     "equity": 21318
+    },
+    "FY2024": {
+     "revenue": 64809,
+     "operatingIncome": 13072,
+     "netIncome": 10792,
+     "epsDiluted": 22.05,
+     "operatingCashFlow": 12035,
+     "capex": 1988,
+     "research": 2107,
+     "assets": 87764,
+     "liabilities": 68270,
+     "equity": 19494
+    },
+    "FY2023": {
+     "revenue": 67060,
+     "operatingIncome": 12966,
+     "netIncome": 10335,
+     "epsDiluted": 20.12,
+     "operatingCashFlow": 12885,
+     "capex": 1597,
+     "research": 2108
+    }
+   }
+  },
+  "NEE": {
+   "document": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000015/nee-20251231.htm",
+   "years": {
+    "FY2025": {
+     "revenue": 27412,
+     "operatingIncome": 8280,
+     "netIncome": 6835,
+     "epsDiluted": 3.3,
+     "operatingCashFlow": 12485,
+     "assets": 212721,
+     "liabilities": 146242,
+     "equity": 54608
+    },
+    "FY2024": {
+     "revenue": 24753,
+     "operatingIncome": 7479,
+     "netIncome": 6946,
+     "epsDiluted": 3.37,
+     "operatingCashFlow": 13260,
+     "assets": 190144,
+     "liabilities": 129283,
+     "equity": 50101
+    },
+    "FY2023": {
+     "revenue": 28114,
+     "operatingIncome": 10237,
+     "netIncome": 7310,
+     "epsDiluted": 3.6,
+     "operatingCashFlow": 11301
+    }
+   }
+  }
+ }
+}

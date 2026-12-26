@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Shows every price chart at once, to check that each symbol loads.
+     After a build: cp tests/widgets.html dist/ and open http://localhost:8137/widgets.html
+     The last box uses a wrong symbol on purpose and must say "Invalid Symbol". -->
+<meta charset="utf-8">
+<title>Price chart check</title>
+<style>body{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px;font:13px sans-serif}.price-chart{height:230px}</style>
+<script type="module">
+import { mountPriceChart } from './assets/price-chart.js';
+const read = async (path) => (await fetch(path)).json();
+const add = (symbols) => {
+  const box = document.createElement('div');
+  box.className = 'price-chart';
+  document.body.append(box);
+  mountPriceChart(box, symbols);
+};
+add({ tradingview: 'AMEX:SPY' });
+for (const { ticker } of await read('data/companies.json')) add((await read(`data/companies/${ticker}.json`)).chart);
+add({ tradingview: 'NYSE:BRK-B' });
+</script>

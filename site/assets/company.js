@@ -1,0 +1,138 @@
+import { allCompanies, companySearch, day, h, load, money, NONE, page, percent, sheet, show } from './common.js';
+import { barChart } from './chart.js';
+import { mountPriceChart } from './price-chart.js';
+
+const HOW = {
+  'split-adjusted': 'Adjusted by this site for a later share split.',
+  'year-to-date difference': 'Calculated: the year-to-date figure less the previous one, because companies do not report this quarter on its own.',
+  'liabilities and equity minus equity': 'Calculated: total liabilities and equity, less equity. The company does not report a liabilities total.',
+  'operating cash flow minus capital expenditure': 'Calculated: operating cash flow less capital expenditure.',
+  'net income / revenue': 'Calculated: net income divided by revenue.',
+  'operating income / revenue': 'Calculated: operating income divided by revenue.',
+  'net income / average equity': "Calculated: net income divided by the average of opening and closing shareholders' equity.",
+};
+
+const source = h('div', { className: 'source', popover: 'auto', role: 'dialog', 'aria-label': 'Where this number comes from' });
+
+function explain(button, company, metric, period, point) {
+  const filing = company.sources[point.filing];
+  source.replaceChildren(
+    h('strong', {}, show(point.v, metric.unit, true)),
+    `${metric.label}, ${period.label}`,
+    ...(point.derived ? [h('p', {}, HOW[point.derived] ?? point.derived)] : []),
+    ...(filing ? [h('p', {}, 'From the ', h('a', { href: filing.url }, `${filing.form} filed ${day(filing.filed)}`), '.')] : []),
+    ...(point.tag ? [h('p', {}, 'Tagged in the filing as ', h('code', {}, point.tag), '.')] : []));
+  source.showPopover();
+  const at = button.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = source;
+  source.style.left = `${Math.max(16, Math.min(at.right - width, innerWidth - width - 16))}px`;
+  source.style.top = `${at.bottom + height + 12 < innerHeight ? at.bottom + 6 : Math.max(16, at.top - height - 6)}px`;
+}
+
+function figures(company, view) {
+  const { periods, values } = company[view];
+  const ids = Object.keys(values).filter((id) => values[id].some(Boolean));
+  const order = periods.map((_, i) => i).reverse();
+  return sheet(view === 'annual' ? 'Annual figures, newest first' : 'Quarterly figures, newest first',
+    ['', ...order.map((i) => [periods[i].label, h('small', {}, day(periods[i].end))])],
+    ids.map((id) => [company.metrics[id].label, ...order.map((i) => {
+      const point = values[id][i], metric = company.metrics[id];
+      if (!point) return NONE;
+      const button = h('button', { className: 'cell', type: 'button', 'aria-haspopup': 'dialog',
+        onclick: () => explain(button, company, metric, periods[i], point) }, show(point.v, metric.unit));
+      return button;
+    })]));
+}
+
+function explorer(company) {
+  let view = 'annual', metric = 'revenue';
+  const chart = h('div'), table = h('div');
+  const select = h('select', { onchange: () => { metric = select.value; draw(); } });
+  const buttons = [['annual', 'Annual'], ['quarterly', 'Quarterly']].map(([id, text]) =>
+    h('button', { type: 'button', onclick: () => { view = id; draw(); } }, text));
+  function draw() {
+    const { periods, values } = company[view];
+    const available = Object.keys(values).filter((id) => values[id].some(Boolean));
+    if (!available.includes(metric)) metric = available[0];
+    select.replaceChildren(...available.map((id) => h('option', { value: id, selected: id === metric }, company.metrics[id].label)));
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (view === 'annual'))));
+    const { label, unit } = company.metrics[metric];
+    chart.replaceChildren(barChart({
+      label: `${label}, ${view}`, format: (v) => show(v, unit),
+      tickFormat: (v) => (unit === 'USD' ? money(v, Math.abs(v) >= 1e9 && Math.abs(v) < 1e10 && v % 1e9 ? 1 : 0) : show(v, unit)),
+      bars: periods.map((p, i) => ({ label: view === 'annual' ? p.label : p.label.replace(' FY20', " '"),
+        value: values[metric][i]?.v ?? null, note: `${p.label}, ended ${day(p.end)}` })),
+    }));
+    table.replaceChildren(figures(company, view));
+  }
+  draw();
+  return h('section', { 'aria-labelledby': 'figures' },
+    h('h2', { id: 'figures' }, 'Reported figures'),
+    h('p', { className: 'sub' }, 'Select a number to see the filing it came from.'),
+    h('div', { className: 'controls' }, h('label', {}, 'Chart', select),
+      h('div', { className: 'toggle', role: 'group', 'aria-label': 'Period' }, buttons)),
+    chart, table,
+    h('p', { className: 'sub' }, `A dash means the company does not report the item, or SEC's data does not include it.`));
+}
+
+function notes(company) {
+  const items = company.notes.map((text) => h('li', {}, text));
+  for (const change of company.restated) {
+    items.push(h('li', {}, `${company.metrics[change.metric].label} for ${change.period} was first reported as ${money(change.from)}. `
+      + `A filing on ${day(change.filed)} changed it to ${money(change.to)}, which is the figure used here.`));
+  }
+  const splits = company.splits.filter((split) => split.by >= company.annual.periods[0].end);
+  for (const { ratio, after, by } of splits) {
+    const terms = ratio >= 1 ? `${ratio}-for-1` : `1-for-${Math.round(1 / ratio)}`;
+    items.push(h('li', {}, `Per-share figures from before the ${terms} share split (between ${day(after)} and ${day(by)}) are adjusted to match later ones.`));
+  }
+  return items.length ? h('section', { 'aria-labelledby': 'notes' }, h('h2', { id: 'notes' }, 'Before you compare'),
+    h('ul', { className: 'notes' }, items)) : '';
+}
+
+function filings(title, id, list) {
+  return h('section', { 'aria-labelledby': id }, h('h2', { id }, title), h('ul', { className: 'filings' },
+    list.map((f) => h('li', {}, h('a', { href: f.url }, f.form), `Filed ${day(f.filed)}${f.period ? `, for ${day(f.period)}` : ''}`))));
+}
+
+page(async () => {
+  const target = document.getElementById('company');
+  const wanted = (new URLSearchParams(location.search).get('ticker') ?? '').toUpperCase().replace('.', '-');
+  const listed = (await allCompanies()).find((c) => c.ticker === wanted);
+  if (!listed) {
+    target.replaceChildren(h('h1', {}, wanted ? `${wanted} is not covered here` : 'Choose a company'),
+      h('p', { className: 'lead' }, 'Search for a company, or pick one from the ', h('a', { href: 'index.html#all' }, 'full list'), '.'), companySearch('missing'));
+    return;
+  }
+  const company = await load(`companies/${encodeURIComponent(wanted)}.json`);
+  document.title = `${company.name} (${company.ticker}) | As Filed`;
+  const last = company.annual.periods.length - 1, year = company.annual.periods[last];
+  const fact = (id) => {
+    const values = company.annual.values[id], now = values?.[last], before = values?.[last - 1];
+    if (!now) return null;
+    const { label, unit } = company.metrics[id];
+    let note = '';
+    if (before && unit === 'percent') note = `${percent(before.v)} the year before`;
+    else if (before && before.v > 0) {
+      const change = (now.v / before.v - 1) * 100;
+      note = Math.abs(change) < 0.05 ? 'Unchanged from the year before' : `${change > 0 ? 'Up' : 'Down'} ${percent(Math.abs(change))} from the year before`;
+    }
+    return h('div', {}, h('dt', {}, label), h('dd', { className: 'value' }, show(now.v, unit)), h('dd', { className: 'note' }, note));
+  };
+  const chart = h('div', { className: 'price-chart' });
+  target.replaceChildren(
+    h('div', { className: 'stock-head' }, h('h1', {}, company.name), h('span', { className: 'ticker' }, `${company.ticker} on ${company.exchange}`)),
+    h('p', { className: 'lead' }, `${company.sector}. `, h('a', { href: `compare.html?tickers=${encodeURIComponent(company.ticker)}` }, 'Compare with others')),
+    ...company.absent.length ? [h('p', { className: 'notice' }, `SEC's data feed does not yet include ${company.absent.length === 1 ? 'a report' : `${company.absent.length} reports`} this company has filed: `,
+      ...company.absent.flatMap((f, i) => [i ? ' and ' : '', h('a', { href: f.url }, `${f.form} for ${day(f.period)}`)]), '. The figures below stop before that.')] : [],
+    h('div', { className: 'split' },
+      h('section', { 'aria-labelledby': 'price' }, h('h2', { id: 'price' }, 'Share price'),
+        h('p', { className: 'sub' }, 'Delayed prices, supplied by TradingView.'), chart),
+      h('section', { 'aria-labelledby': 'latest' }, h('h2', { id: 'latest' }, year.label), h('p', { className: 'sub' }, `Year ended ${day(year.end)}`),
+        h('dl', { className: 'figures' }, ['revenue', 'netIncome', 'epsDiluted', 'netMargin', 'freeCashFlow', 'deposits', 'returnOnEquity'].map(fact)))),
+    explorer(company), notes(company),
+    h('div', { className: 'pair' }, filings('Annual and quarterly reports', 'reports', company.filings),
+      filings('Announcements and proxy statements', 'notices', company.notices)),
+    source);
+  mountPriceChart(chart, company.chart);
+});
