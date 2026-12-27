@@ -1,4 +1,4 @@
-import { allCompanies, companyUrl, day, h, load, money, NONE, page, percent, searchBox, sheet, show } from './common.js';
+import { allCompanies, companyUrl, day, h, load, NONE, page, searchBox, sheet, show, tick } from './common.js';
 import { lineChart, yearTicks } from './chart.js';
 
 const LIMIT = 4;
@@ -60,7 +60,7 @@ page(async () => {
       h('section', { 'aria-labelledby': 'over-time' }, h('h2', { id: 'over-time' }, 'Over time'),
         h('div', { className: 'controls' }, h('label', {}, 'Show', select)),
         lineChart({ label: `${label} by fiscal year`, series: lines, zero: true, dots: true, height: 340,
-          format: (v) => show(v, unit), tickFormat: (v) => (unit === 'USD' ? money(v, 0) : unit === 'percent' ? percent(v, 0) : show(v, unit)), within: 183 * 864e5,
+          format: (v) => show(v, unit), tickFormat: (v) => tick(v, unit), within: 183 * 864e5,
           xLabel: (x) => day(new Date(x).toISOString().slice(0, 10)), xTicks: yearTicks(Math.min(...ends), Math.max(...ends)) }),
         silent.length ? h('p', { className: 'sub' }, `Not available for ${silent.join(' and ')}.`) : '',
         h('details', {}, h('summary', {}, 'Show as a table'), sheet(`${label} by fiscal year`, ['Company', ...Array.from({ length: 10 }, (_, i) => (i ? `${i} earlier` : 'Latest year'))],

@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import multiprocessing
 import shutil
+from collections import Counter
 from pathlib import Path
 
-from . import config, economy, symbols
-from .facts import Company, Fact, fiscal_years, merge, quarters
-from .fetch import ticker_table
-from .metrics import HELPERS, kind_for_sic, metrics_for
+from . import config, economy, symbols, universe, validate
+from .facts import Company, Fact, cover_shares, fiscal_years, merge, quarters, unbroken
+from .fetch import known_exchanges
+from .metrics import HELPERS, NET_INTEREST, kind_for_sic, metrics_for
+from .store import Store
 
 QUARTERLY = {"revenue", "operatingIncome", "netIncome", "epsDiluted", "operatingCashFlow",
              "netInterestIncome", "noninterestIncome", "creditProvision"}
@@ -53,12 +56,25 @@ def _ratio(top: dict | None, bottom: dict | None) -> float | None:
     return round(top["v"] / bottom["v"] * 100, 2)
 
 
+def _bank_revenue(tagged: dict | None, interest: dict | None, other: dict | None) -> dict | None:
+    """Banks use the revenue tags for anything from total interest income to card fees alone.
+
+    So trust the tag only where it matches the two parts that make up a bank's net revenue.
+    """
+    if not interest or not other:
+        return tagged if tagged and tagged.get("tag") == "RevenuesNetOfInterestExpense" else None
+    total = interest["v"] + other["v"]
+    if tagged and total and abs(tagged["v"] / total - 1) <= 0.01:
+        return tagged
+    return {"v": total, "derived": "net interest income plus noninterest income", "filing": interest["filing"]}
+
+
 def _sheet_mismatch(company: Company, year) -> tuple[float, float] | None:
     """Assets and liabilities-plus-equity must agree within any filing that gives both."""
     assets = company.annual("assets", year)
     for fact in company.history["_liabilitiesAndEquity"].get((None, year.end), []):
         other = company.alongside("assets", year.end, fact.filing)
-        if assets and other and abs(other.value / fact.value - 1) > 0.005:
+        if assets and other and abs(other.value - fact.value) > 0.005 * abs(fact.value):
             return other.value, fact.value
     return None
 
@@ -75,22 +91,76 @@ def _all_filings(submissions: list[dict]) -> list[dict]:
     return sorted(found.values(), key=lambda f: f["filed"], reverse=True)
 
 
-def build_company(entry: dict, listing: dict, registrants: list[dict], fact_files: list[dict]) -> dict:
+def _kind(sic: str | None, raw: dict, year_end: str | None) -> str:
+    gaap = raw["facts"].get("us-gaap", {})
+    # Crypto miners share a code with lenders and tag what they pay suppliers up front as "Deposits".
+    kind = kind_for_sic(sic, "Deposits" in gaap and not NET_INTEREST.isdisjoint(gaap))
+    # Others use this tag too, for the interest on their own cash.
+    if kind != "general" or NET_INTEREST.isdisjoint(gaap) or not 6000 <= int(sic or 0) <= 6799:
+        return kind
+    by_id = {m.id: m for m in metrics_for("lender")}
+    company = Company(raw, tuple(by_id.values()))
+    latest = fiscal_years(raw, by_id["netIncome"], year_end)[-1:]
+    lends = any(company.annual("netInterestIncome", y) and not company.annual("revenue", y) for y in latest)
+    return "lender" if lends else "general"
+
+
+def _income_to_common(company: Company, year) -> float | None:
+    """The version of net income that EPS was worked out from: whichever fits EPS x shares best."""
+    found = [f.value for m in ("_incomeToCommon", "netIncome", "_profitLoss") if (f := company.annual(m, year))]
+    eps, shares = company.annual("epsDiluted", year), company.annual("dilutedShares", year)
+    if not found or not eps or not shares:
+        return found[0] if found else None
+    return min(found, key=lambda income: abs(income - eps.value * shares.value))
+
+
+def _shares_on_cover(company: Company, year, covers: dict[str, float]) -> float | None:
+    """The cover count from the filing our share count came from, adjusted for the same splits."""
+    adjusted = company.annual("dilutedShares", year)
+    if not adjusted or not covers.get(adjusted.filing):
+        return None
+    as_filed = company.history["dilutedShares"][year.start, year.end][0].value
+    return covers[adjusted.filing] * (adjusted.value / as_filed if as_filed else 1)
+
+
+def _absent(filings: list[dict], raw: dict, years: list, quarter_ends: list[str]) -> list[dict]:
+    """Reports SEC has published but left out of its facts feed, so far as they leave a hole in our figures."""
+    present = {e["accn"] for tags in raw["facts"].values() for body in tags.values()
+               for entries in body["units"].values() for e in entries}
+    after = {"10-K": max((y.end for y in years), default=""), "10-Q": max(quarter_ends, default="")}
+    return [f for f in filings if f["form"] in after and f["period"] and f["period"] > after[f["form"]]
+            and f["url"].split("/")[-1].removesuffix("-index.htm") not in present][:4]
+
+
+def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], cover: str | None = None) -> dict:
     submissions = registrants[0]
     raw = merge(fact_files)
-    kind = kind_for_sic(submissions["sic"])
+    kind = _kind(submissions.get("sic"), raw, submissions.get("fiscalYearEnd"))
     metrics = metrics_for(kind)
     by_id = {m.id: m for m in metrics}
     company = Company(raw, metrics + HELPERS, config.TAG_OVERRIDES.get(entry["ticker"]),
                       frozenset(config.OMIT.get(entry["ticker"], ())))
-    every_year = fiscal_years(raw, by_id["netIncome"], submissions["fiscalYearEnd"])
+    found_years = fiscal_years(raw, by_id["netIncome"], submissions.get("fiscalYearEnd"))
+    every_year = unbroken(found_years)
     years = every_year[-config.ANNUAL_YEARS:]
     all_quarters = quarters(raw, by_id["netIncome"], every_year)[-config.QUARTERS:]
 
     annual = {m.id: [_point(company.annual(m.id, y)) for y in years] for m in metrics}
     for i, year in enumerate(years):
-        if annual["liabilities"][i] is None:
-            annual["liabilities"][i] = _liabilities(company, year)
+        tagged, worked_out = annual["liabilities"][i], _liabilities(company, year)
+        # Some companies put only one kind of liability in the tag for the total.
+        if tagged is None or worked_out and tagged["v"] < 0.5 * worked_out["v"]:
+            annual["liabilities"][i] = worked_out
+
+    if kind == "general" and not any(annual["revenue"][-3:]):
+        # Landlords often tag rent and nothing else. Mortgage lenders own little property, so their rent is small.
+        rents = [(company.annual("_rent", y), company.annual("assets", y)) for y in years]
+        annual["revenue"] = [_point(rent) if rent and assets and rent.value > 0.05 * assets.value else None
+                             for rent, assets in rents]
+
+    if kind == "bank" and any(annual["netInterestIncome"]) and any(annual["noninterestIncome"]):
+        annual["revenue"] = [_bank_revenue(*parts) for parts in zip(
+            annual["revenue"], annual["netInterestIncome"], annual["noninterestIncome"])]
 
     if "capex" in annual:
         annual["freeCashFlow"] = [
@@ -116,12 +186,13 @@ def build_company(entry: dict, listing: dict, registrants: list[dict], fact_file
 
     quarterly = {m.id: [_point(company.quarter(m.id, start, end, fy)) for _, start, end, fy in all_quarters]
                  for m in metrics if m.id in QUARTERLY}
+    if kind == "bank" and any(quarterly["netInterestIncome"]) and any(quarterly["noninterestIncome"]):
+        quarterly["revenue"] = [_bank_revenue(*parts) for parts in zip(
+            quarterly["revenue"], quarterly["netInterestIncome"], quarterly["noninterestIncome"])]
 
-    cik = listing["cik"]
+    cik = entry["cik"]
     filings = _all_filings(registrants)
-    newest = max([y.end for y in every_year[-1:]] + [end for _, _, end, _ in all_quarters], default="")
-    # SEC's facts feed sometimes lacks a report that is already filed. Say so on the page.
-    absent = [f for f in filings if f["form"] in {"10-K", "10-Q"} and f["period"] and f["period"] > newest]
+    absent = _absent(filings, raw, every_year, [end for _, _, end, _ in all_quarters])
     owner = {e["accn"]: int(file["cik"]) for file in fact_files for tags in file["facts"].values()
              for body in tags.values() for entries in body["units"].values() for e in entries}
     used = {p["filing"] for group in (annual, quarterly) for points in group.values()
@@ -142,23 +213,32 @@ def build_company(entry: dict, listing: dict, registrants: list[dict], fact_file
                    "netMargin": {"label": "Net margin", "unit": "percent"},
                    "operatingMargin": {"label": "Operating margin", "unit": "percent"},
                    "returnOnEquity": {"label": "Return on equity", "unit": "percent"}})
+    covers = cover_shares(raw)
+    amount = lambda metric, year: getattr(company.annual(metric, year), "value", None)
     checks = {
+        "coverShares": [_shares_on_cover(company, y, covers) for y in years],
+        "commonDividends": [amount("_commonDividends", y) for y in years],
+        "allDividends": [amount("_allDividends", y) for y in years],
         "sheetMismatch": [_sheet_mismatch(company, y) for y in years],
-        "incomeToCommon": [getattr(company.annual("_incomeToCommon", y), "value", None) for y in years],
+        "incomeToCommon": [_income_to_common(company, y) for y in years],
+        "pretax": [amount("_pretax", y) for y in years],
+        "partialRevenue": kind in ("general", "insurer") and [company.partial_revenue(y) for y in years],
         "tagBreaks": {k: v for k, v in breaks.items() if v},
     }
     return {
-        "ticker": entry["ticker"], "name": entry["name"], "registrant": submissions["name"], "cik": cik, "kind": kind,
-        "sector": entry["sector"], "industry": submissions["sicDescription"],
-        "exchange": listing["exchange"], "fiscalYearEnd": submissions["fiscalYearEnd"],
-        "chart": {"tradingview": symbols.tradingview(entry["ticker"], listing["exchange"])},
+        "ticker": entry["ticker"], "also": entry["also"], "registrant": submissions["name"], "cik": cik, "kind": kind,
+        "name": entry.get("name") or universe.display_name(entry["filed_name"], entry["ticker"]),
+        "sector": entry.get("sector") or universe.sector(submissions.get("sic"), raw),
+        "industry": submissions.get("sicDescription") or "",
+        "exchange": entry["exchange"], "fiscalYearEnd": submissions.get("fiscalYearEnd"),
+        "chart": {"tradingview": symbols.tradingview(entry["ticker"], entry["exchange"], cover)},
         "metrics": {k: labels[k] for k in annual},
         "annual": {"periods": [{"label": f"FY{y.label}", "start": y.start, "end": y.end} for y in years],
                    "values": annual},
         "quarterly": {"periods": [{"label": l, "start": s, "end": e} for l, s, e, _ in all_quarters],
                       "values": quarterly},
         "splits": [{"ratio": s.ratio, "after": s.after, "by": s.by} for s in company.splits],
-        "notes": config.NOTES.get(entry["ticker"], []), "restated": restated, "absent": absent,
+        "notes": list(config.NOTES.get(entry["ticker"], [])), "restated": restated, "absent": absent,
         "sources": {accn: {"form": form, "filed": filed, "url": filing_url(owner[accn], accn)}
                     for accn, (form, filed) in sorted(details.items())},
         "filings": [f for f in filings if f["form"] in REPORT_FORMS][:8],
@@ -167,17 +247,56 @@ def build_company(entry: dict, listing: dict, registrants: list[dict], fact_file
     }
 
 
+COLUMNS = ("ticker", "name", "sector", "yearEnd", "revenue", "netIncome", "netMargin")
+
+
 def _summary(company: dict) -> dict:
-    """The row for a company on the home page and in search."""
+    """The row for a company in the home page table."""
     latest = {m: (company["annual"]["values"][m] or [None])[-1] for m in ("revenue", "netIncome", "netMargin")}
-    return {**{k: company[k] for k in ("ticker", "name", "sector", "exchange")},
-            "year": company["annual"]["periods"][-1] if company["annual"]["periods"] else None,
-            **{m: point and point["v"] for m, point in latest.items()}}
+    return {**{k: company[k] for k in ("ticker", "name", "sector", "also")},
+            "yearEnd": company["annual"]["periods"][-1]["end"], **{m: point and point["v"] for m, point in latest.items()}}
 
 
-def _write(path: Path, data) -> None:
+def _compact(data) -> str:
+    return json.dumps(data, separators=(",", ":"), allow_nan=False)
+
+
+def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
+    path.write_text(text)
+
+
+_worker: dict = {}
+
+
+def _start_worker(folder: Path) -> None:
+    _worker.update(store=Store(folder), covers=known_exchanges(), today=dt.date.today())
+
+
+def process(entry: dict) -> dict:
+    """Build and check one company. Whatever goes wrong here concerns this company only."""
+    store, today = _worker["store"], _worker["today"]
+    checked = "former_ciks" in entry or "name" in entry      # one of the ten in config.COMPANIES
+    result = {"ticker": entry["ticker"], "checked": checked, "errors": [], "warnings": []}
+    try:
+        ciks = [entry["cik"], *entry.get("former_ciks", [])]
+        registrants, facts = [store.read("submissions", c) for c in ciks], [store.read("companyfacts", c) for c in ciks]
+        reason = None if checked and all(registrants) and all(facts) else universe.outside(facts[0], registrants[0], today)
+        if reason:
+            return {**result, "status": "outside", "reason": reason}
+        company = build_company(entry, registrants, facts, _worker["covers"].get(entry["ticker"]))
+        if checked:
+            result["errors"], result["warnings"] = validate.check_company(company, today)
+        else:
+            if reason := validate.hold_reason(company, today):
+                return {**result, "status": "held", "reason": reason}
+            validate.blank_doubtful(company)
+            errors, warnings = validate.check_company(company, today)
+            result["warnings"] = errors + warnings
+        public = _compact({k: v for k, v in company.items() if not k.startswith("_")})
+        return {**result, "status": "published", "json": public, "summary": _summary(company), "kind": company["kind"]}
+    except Exception as error:      # noqa: BLE001  an odd filing must not stop the other companies
+        return {**result, "status": "held", "reason": f"could not be read ({type(error).__name__}: {error})"}
 
 
 def build() -> dict:
@@ -185,22 +304,34 @@ def build() -> dict:
     if config.DIST.exists():
         shutil.rmtree(config.DIST)
     shutil.copytree(config.SITE, config.DIST)
-    sec = config.CACHE / "sec"
-    table = ticker_table(json.loads((sec / "company_tickers_exchange.json").read_text()))
-    companies = []
-    for entry in config.COMPANIES:
-        listing = table[entry["ticker"]]
-        names = [f"CIK{cik:010d}.json" for cik in [listing["cik"], *entry.get("former_ciks", [])]]
-        companies.append(build_company(entry, listing,
-                                       [json.loads((sec / "submissions" / n).read_text()) for n in names],
-                                       [json.loads((sec / "companyfacts" / n).read_text()) for n in names]))
+    sec, data = config.CACHE / "sec", config.DIST / "data"
+    entries = universe.listed(json.loads((sec / "company_tickers_exchange.json").read_text()))
+    results = []
+    with multiprocessing.Pool(initializer=_start_worker, initargs=(sec,)) as pool:
+        for result in pool.imap_unordered(process, entries, chunksize=16):
+            if result["status"] == "published":
+                _write(data / "companies" / f"{result['ticker']}.json", result.pop("json"))
+            results.append(result)
+    results.sort(key=lambda r: r["ticker"])
+    rows = sorted((r["summary"] for r in results if r["status"] == "published"), key=lambda s: -(s["revenue"] or 0))
+    _write(data / "companies.json", _compact({"columns": COLUMNS, "rows": [[row[c] for c in COLUMNS] for row in rows]}))
+    # Every page needs this one for search, so it holds as little as possible.
+    _write(data / "search.json", _compact([[r["ticker"], r["name"], *r["also"]] for r in rows]))
     econ = economy.build(config.CACHE / "economy")
-    data = config.DIST / "data"
-    for company in companies:
-        public = {k: v for k, v in company.items() if not k.startswith("_")}
-        _write(data / "companies" / f"{company['ticker']}.json", public)
-    _write(data / "companies.json", [_summary(c) for c in companies])
-    _write(data / "economy.json", econ)
-    _write(data / "build.json", {"built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                                 "companies": len(companies)})
-    return {"companies": companies, "economy": econ}
+    _write(data / "economy.json", _compact(econ))
+    _write(data / "build.json", _compact({"built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                                          "companies": len(rows)}))
+    return {"companies": results, "economy": econ, "bulk": Store(sec).bulk}
+
+
+def report(results: list[dict]) -> str:
+    """What was published, what was not, and why. Saved to cache/report.txt."""
+    groups = {s: [r for r in results if r["status"] == s] for s in ("published", "held", "outside")}
+    lines = [f"{len(groups['published'])} companies published, {len(groups['held'])} held back, "
+             f"{len(groups['outside'])} listed companies not covered"]
+    for status in ("outside", "held"):
+        reasons = Counter(r["reason"].split(" (")[0] if status == "outside" else r["reason"].split(":")[0] for r in groups[status])
+        lines += [f"  {status}: {count} {reason}" for reason, count in reasons.most_common()]
+    lines += ["", *(f"held {r['ticker']}: {r['reason']}" for r in groups["held"]),
+              *(f"warning {w}" for r in groups["published"] for w in r["warnings"])]
+    return "\n".join(lines) + "\n"

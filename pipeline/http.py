@@ -5,9 +5,12 @@ import gzip
 import json
 import os
 import re
+import shutil
+import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 GENERIC_AGENT = "finance-site data pipeline"
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -34,17 +37,35 @@ class Client:
         self._last = self._clock()
 
     def get(self, url: str, data: bytes | None = None, headers: dict | None = None) -> bytes:
-        request = urllib.request.Request(url, data=data, headers={
-            "User-Agent": self._agent, "Accept-Encoding": "gzip", **(headers or {})})
+        def read(response) -> bytes:
+            body = response.read()
+            return gzip.decompress(body) if response.headers.get("Content-Encoding") == "gzip" else body
+
+        return self._try(url, read, data, {"Accept-Encoding": "gzip", **(headers or {})})
+
+    def download(self, url: str, path: Path) -> None:
+        """Stream a large file to disk. The old file stays until the new one is complete."""
+        partial = path.with_name(path.name + ".part")
+        partial.parent.mkdir(parents=True, exist_ok=True)
+
+        def save(response) -> None:
+            with partial.open("wb") as file:
+                shutil.copyfileobj(response, file, 1 << 20)
+            expected = response.headers.get("Content-Length")
+            if expected and partial.stat().st_size != int(expected):
+                raise EOFError(f"got {partial.stat().st_size:,} of {int(expected):,} bytes")
+
+        self._try(url, save, None, {})
+        partial.replace(path)
+
+    def _try(self, url: str, use, data: bytes | None, headers: dict):
+        request = urllib.request.Request(url, data=data, headers={"User-Agent": self._agent, **headers})
         problem = "no attempts made"
         for attempt in range(self._attempts):
             self._wait()
             try:
                 with self._open(request, timeout=60) as response:
-                    body = response.read()
-                    if response.headers.get("Content-Encoding") == "gzip":
-                        body = gzip.decompress(body)
-                    return body
+                    return use(response)
             except urllib.error.HTTPError as error:
                 problem = f"HTTP {error.code}"
                 if error.code not in RETRY_STATUS:
@@ -64,6 +85,8 @@ class Client:
 def sec_client() -> Client:
     """SEC allows 10 requests a second in total; we use 5."""
     email = os.environ.get("SEC_CONTACT_EMAIL", "").strip()
+    if not email and sys.stdin and sys.stdin.isatty():
+        email = input("SEC asks for a contact email. It is sent only to SEC and not saved: ").strip()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise FetchError("Set SEC_CONTACT_EMAIL to a contact address. SEC requires one in the User-Agent.")
     return Client(user_agent=f"finance-site {email}", per_second=5)

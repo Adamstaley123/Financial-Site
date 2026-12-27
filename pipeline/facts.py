@@ -15,9 +15,12 @@ from .metrics import Metric
 
 FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A", "10-Q", "10-Q/A"}
 ANNUAL_FORMS = {"10-K", "10-K/A"}
+QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
 ANNUAL_DAYS = range(350, 381)     # 52 or 53 weeks
 QUARTER_DAYS = range(80, 101)
-SPLIT_RATIOS = (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50)
+# Small companies do reverse splits of almost any size, such as 1-for-12 or 1-for-35.
+SPLIT_RATIOS = (1.25, 1.5, *range(2, 41), 45, 50, 60, 70, 75, 80, 90, 100, 125, 150, 200, 250, 300, 375, 400, 500, 600, 750)
+BASIC_SHARES = "WeightedAverageNumberOfSharesOutstandingBasic"      # steadier than diluted, which a loss changes
 
 
 @dataclass(frozen=True)
@@ -63,14 +66,49 @@ def by_period(raw: dict, metric: Metric) -> dict[tuple, list[Fact]]:
     periods: dict[tuple, list[Fact]] = defaultdict(list)
     for tag in metric.tags:
         for fact in rows(raw, tag, metric.unit):
-            if bool(fact.start) != metric.instant:
-                periods[fact.period].append(fact)
+            if bool(fact.start) == metric.instant:
+                continue
+            if fact.form in QUARTERLY_FORMS and fact.days in ANNUAL_DAYS:
+                continue      # 10-Qs sometimes give a quarter's figure the dates of the whole year
+            periods[fact.period].append(fact)
     for facts in periods.values():
         # Best tier, then newest filing, then first listed tag, then most precise value.
         facts.sort(key=lambda f: (rank[f.tag], -_precision(f.value)))
         facts.sort(key=lambda f: (f.filed, f.filing), reverse=True)
         facts.sort(key=lambda f: tier[f.tag])
     return dict(periods)
+
+
+# Pairs of lines that add up to total revenue.
+REVENUE_SUMS = (("GrossProfit", "CostOfRevenue"), ("GrossProfit", "CostOfGoodsAndServicesSold"),
+                ("OperatingIncomeLoss", "CostsAndExpenses"), ("OperatingIncomeLoss", "OperatingExpenses"))
+
+
+def implied_revenue(raw: dict) -> dict[tuple, list[tuple[str, float]]]:
+    """What revenue must be for the rest of the income statement to add up, per (filing, period)."""
+    values = {tag: {(f.filing, f.period): f.value for f in rows(raw, tag, "USD")}
+              for tag in {tag for pair in REVENUE_SUMS for tag in pair}}
+    implied = defaultdict(list)
+    for a, b in REVENUE_SUMS:
+        for key in values[a].keys() & values[b].keys():
+            implied[key].append((a, values[a][key] + values[b][key]))
+    return implied
+
+
+def total_first(facts: list[Fact], implied: list[tuple[str, float]]) -> list[Fact]:
+    """Put total revenue first when a filing's "Revenues" turns out to be only a part of it."""
+    first = facts[0]
+    rivals = [f for f in facts[1:] if f.filing == first.filing and f.tag != first.tag]
+    matches = lambda f: any(total and abs(f.value / total - 1) < 0.005 for _, total in implied)
+    if not rivals or matches(first):
+        return facts
+    # Within 2%, the first is usually net sales plus sundry income, which is also a fair total.
+    better = next((f for f in rivals if matches(f) and abs(first.value - f.value) > 0.02 * abs(f.value)), None)
+    if not better and first.tag == "Revenues":
+        # Beyond 500 times larger, it is the rival that has the wrong units.
+        better = next((f for f in rivals if f.value > 2 * first.value
+                       and (first.value <= 0 or f.value < 500 * first.value)), None)
+    return [better, *(f for f in facts if f is not better)] if better else facts
 
 
 def merge(files: list[dict]) -> dict:
@@ -100,9 +138,40 @@ def _clean_ratio(new: float, old: float) -> float | None:
     forward = new >= old
     raw = new / old if forward else old / new
     for ratio in SPLIT_RATIOS:
-        if abs(raw / ratio - 1) < 0.01:
+        if abs(raw / ratio - 1) < 0.01 and (ratio <= 50 or not forward):      # nobody splits 100-for-1
             return float(ratio) if forward else 1 / ratio
     return None
+
+
+def _eps_confirms(pairs: list[tuple[float, float]], ratio: float) -> bool:
+    """Whether any (old, new) EPS moved by this ratio, as far as rounding to a cent lets us tell."""
+    return any(abs(old) >= 0.1 and new and abs(old - new * ratio) <= 0.005 * ratio + 0.005 + 0.01 * abs(old)
+               and abs(old - new) > 0.05 * abs(old) for old, new in pairs)
+
+
+def _without_combinations(splits: list[Split]) -> list[Split]:
+    """Two splits close together also show up as one with the combined ratio. Keep the two."""
+    kept = list(splits)
+    for both in splits:
+        parts = [s for s in kept if s is not both and s.after < both.by and s.by > both.after]
+        pair = next(((a, b) for i, a in enumerate(parts) for b in parts[i + 1:]
+                     if abs(a.ratio * b.ratio / both.ratio - 1) < 1e-6 and 1 not in (a.ratio, b.ratio)), None)
+        if pair:      # a filing on the combined basis has had both splits, so neither came later
+            kept = [replace(s, by=min(s.by, both.by)) if s in pair else s for s in kept if s is not both]
+    return kept
+
+
+def _one_per_event(splits: list[Split], counts: dict[Split, int]) -> list[Split]:
+    """After a merger each quarter can be restated by a slightly different ratio. Keep the best attested one."""
+    kept: list[Split] = []
+    for split in sorted(splits, key=lambda s: -counts[s]):
+        same = [k for k in kept if (k.ratio < 1) == (split.ratio < 1) and 1 / 3.5 < k.ratio / split.ratio < 3.5
+                and split.after < k.by and k.after < split.by]
+        if same:
+            kept[kept.index(same[0])] = replace(same[0], by=min(same[0].by, split.by))
+        else:
+            kept.append(split)
+    return sorted(kept, key=lambda s: (s.by, s.after))
 
 
 def find_splits(raw: dict, shares: Metric, eps: Metric) -> list[Split]:
@@ -112,34 +181,45 @@ def find_splits(raw: dict, shares: Metric, eps: Metric) -> list[Split]:
     restated filing]. Overlapping windows with the same ratio are the same split. EPS is
     needed too: companies with several share classes often tag no company-wide share count.
     """
-    seen: list[Split] = []
-    for metric, tag in [(m, t) for m in (shares, eps) for t in m.tags]:
+    seen: list[tuple[Split, bool]] = []      # and whether only the basic share count shows it
+    eps_pairs: list[tuple[float, float]] = []
+    for metric, tag in [(m, t) for m in (shares, eps) for t in m.tags] + [(shares, BASIC_SHARES)]:
         history = defaultdict(list)
         for fact in rows(raw, tag, metric.unit):
             history[fact.period].append(fact)
         for facts in history.values():
             facts.sort(key=lambda f: (f.filed, f.filing))
             for old, new in zip(facts, facts[1:]):
+                if metric is eps and new.filed > old.filed:
+                    eps_pairs.append((old.value, new.value))
                 if metric is eps and min(old.value, new.value) < 0.5:
                     continue      # too few digits to tell a ratio from rounding
                 pair = (old.value, new.value) if metric is eps else (new.value, old.value)
                 ratio = _clean_ratio(*pair)
                 if ratio and new.filed > old.filed:
-                    seen.append(Split(ratio, old.filed, new.filed))
+                    seen.append((Split(ratio, old.filed, new.filed), tag == BASIC_SHARES))
     merged: list[Split] = []
     counts: list[int] = []
-    for window in sorted(seen, key=lambda s: (s.by, s.after)):
+    basic_only: list[bool] = []
+    for window, basic in sorted(seen, key=lambda pair: (pair[0].by, pair[0].after)):
         for i, known in enumerate(merged):
             after, by = max(known.after, window.after), min(known.by, window.by)
             if abs(known.ratio - window.ratio) < 1e-9 and after < by:
                 merged[i] = Split(known.ratio, after, by)
                 counts[i] += 1
+                basic_only[i] &= basic
                 break
         else:
             merged.append(window)
             counts.append(1)
+            basic_only.append(basic)
     # A single odd restatement is more likely a filing error than a split.
-    return [split for split, count in zip(merged, counts) if count >= 2]
+    likely = [split for split, count, basic in zip(merged, counts, basic_only) if count >= (3 if basic else 2)]
+    strength = dict(zip(merged, counts))
+    # Large forward splits are rare. A 1-for-20 along with a change of units, from thousands, looks like 50-for-1.
+    likely = [s for s in likely if s.ratio < 5 or _eps_confirms(eps_pairs, s.ratio)]
+    separate = _without_combinations(likely)
+    return _one_per_event(separate, {s: strength.get(s, 2) for s in separate})
 
 
 def split_adjust(fact: Fact, metric: Metric, splits: list[Split]) -> Fact:
@@ -170,15 +250,24 @@ def _near_year_end(end: str, mmdd: str) -> bool:
     return any(abs((day - dt.date(year, month, dom)).days) <= 12 for year in (day.year - 1, day.year, day.year + 1))
 
 
-def fiscal_years(raw: dict, net_income: Metric, year_end: str) -> list[Year]:
+def _usual_year_end(facts: list[Fact]) -> str | None:
+    ends = Counter(f.end[5:].replace("-", "") for f in facts)
+    return ends.most_common(1)[0][0] if ends else None
+
+
+def fiscal_years(raw: dict, net_income: Metric, year_end: str | None) -> list[Year]:
     """Fiscal years, oldest first, labelled the way the company labels them."""
-    spans: dict[str, str] = {}
+    spans: dict[str, Counter] = defaultdict(Counter)
     own_label: dict[str, int] = {}
     latest_end: dict[str, str] = defaultdict(str)
     annual = [f for tag in net_income.tags for f in rows(raw, tag, "USD")
-              if f.form in ANNUAL_FORMS and f.start and f.days in ANNUAL_DAYS and _near_year_end(f.end, year_end)]
+              if f.form in ANNUAL_FORMS and f.start and f.days in ANNUAL_DAYS]
+    declared = [f for f in annual if year_end and _near_year_end(f.end, year_end)]
+    if not declared and (usual := _usual_year_end(annual)):     # none declared, or only just changed
+        declared = [f for f in annual if _near_year_end(f.end, usual)]
+    annual = declared
     for fact in annual:
-        spans[fact.end] = fact.start
+        spans[fact.end][fact.start] += 1
         latest_end[fact.filing] = max(latest_end[fact.filing], fact.end)
     for fact in annual:
         if fact.form == "10-K" and fact.filing_fy and fact.end == latest_end[fact.filing]:
@@ -193,13 +282,39 @@ def fiscal_years(raw: dict, net_income: Metric, year_end: str) -> list[Year]:
     offset = offsets.most_common(1)[0][0] if offsets else 0
     if offset not in (-1, 0):
         offset = 0
-    return [Year(spans[end], end, base(end) + offset) for end in sorted(spans)]
+    # Filers sometimes date the same year end a day or two apart. Keep the date used most.
+    ends: list[str] = []
+    for end in sorted(spans):
+        if ends and (date(end) - date(ends[-1])).days < 20:
+            if sum(spans[end].values()) > sum(spans[ends[-1]].values()):
+                ends[-1] = end
+        else:
+            ends.append(end)
+    return [Year(spans[end].most_common(1)[0][0], end, base(end) + offset) for end in ends]
+
+
+def unbroken(years: list[Year]) -> list[Year]:
+    """The years since the last gap, such as a change of year end or a year that was never tagged."""
+    start = 0
+    for i in range(1, len(years)):
+        if not 350 <= (date(years[i].end) - date(years[i - 1].end)).days <= 380:
+            start = i
+    return years[start:]
 
 
 # --- values per period ----------------------------------------------------------------
 
 def _first_filed(facts: list[Fact]) -> Fact:
     return min((f for f in facts if f.tag == facts[0].tag), key=lambda f: (f.filed, f.filing))
+
+
+def cover_shares(raw: dict) -> dict[str, float]:
+    """Shares outstanding on each filing's cover, adding up the share classes."""
+    counts: dict[str, set] = defaultdict(set)
+    for entries in raw["facts"].get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).values():
+        for e in entries:
+            counts[e["accn"]].add(e["val"])
+    return {filing: sum(values) for filing, values in counts.items()}
 
 
 class Company:
@@ -212,6 +327,9 @@ class Company:
         self._metrics = {m.id: m for m in metrics}
         self.splits = find_splits(raw, self._metrics["dilutedShares"], self._metrics["epsDiluted"])
         self.history = {m.id: by_period(raw, m) for m in metrics}
+        self._implied = implied_revenue(raw)
+        for period, facts in self.history["revenue"].items():
+            self.history["revenue"][period] = total_first(facts, self._implied.get((facts[0].filing, period), []))
 
     def value(self, metric_id: str, start: str | None, end: str) -> Fact | None:
         facts = self.history[metric_id].get((start, end))
@@ -228,6 +346,22 @@ class Company:
     def alongside(self, metric_id: str, end: str, filing: str) -> Fact | None:
         """A balance sheet item from one particular filing, for sums that must be consistent."""
         return next((f for f in self.history[metric_id].get((None, end), []) if f.filing == filing), None)
+
+    def partial_revenue(self, year: Year) -> bool:
+        """Whether the revenue figure is plainly only part of the total, with no better one to use."""
+        facts = self.history["revenue"].get((year.start, year.end))
+        if not facts:
+            return False
+        value = facts[0].value
+        implied = self._implied.get((facts[0].filing, facts[0].period), [])
+        gross = [total for tag, total in implied if tag == "GrossProfit"]
+        if gross and 0 <= value < 0.7 * min(gross) or value == 0 and any(total > 1e7 for _, total in implied):
+            return True
+        if value != _first_filed(facts).value:
+            return False      # restated, usually because a business was sold
+        so_far = [f.value for (start, _), found in self.history["revenue"].items() if start == year.start
+                  for f in found if 250 <= f.days <= 290]
+        return bool(so_far) and 0 <= value < 0.1 * sorted(so_far)[len(so_far) // 2]
 
     def restated(self, metric_id: str, year: Year) -> tuple[Fact, Fact] | None:
         """(first, current) if later filings changed the figure by more than 2%."""

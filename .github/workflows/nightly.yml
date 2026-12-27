@@ -2,8 +2,8 @@ name: Nightly build
 
 on:
   schedule:
-    # Off the hour, when GitHub's queue is shorter. SEC finishes the day's updates before this.
-    - cron: "23 3 * * *"
+    # SEC rebuilds its bulk files at about 3:00. Off the hour, when GitHub's queue is shorter.
+    - cron: "37 4 * * *"
       timezone: "America/New_York"
   push:
     branches: [main]
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     permissions:
       contents: read
       pages: read
@@ -36,6 +36,9 @@ jobs:
         env:
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      - name: Show what was published and what was not
+        if: ${{ !cancelled() }}
+        run: if [ -f cache/report.txt ]; then { echo '```'; head -c 500000 cache/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

@@ -35,7 +35,13 @@ REVENUE = (
     "SalesRevenueNet",
 )
 
-_revenue = Metric("revenue", "Revenue", (REVENUE, ("SalesRevenueGoodsNet",)))
+# Total revenue under older or industry names. Investment companies call theirs total investment income.
+OTHER_REVENUE = ("RegulatedOperatingRevenue", "RealEstateRevenueNet", "GrossInvestmentIncomeOperating",
+                 "HealthCareOrganizationRevenueNetOfPatientServiceRevenueProvisions", "HealthCareOrganizationRevenue")
+
+NET_INTEREST = {"InterestIncomeExpenseNet", "InterestRevenueExpenseNet"}
+
+_revenue = Metric("revenue", "Revenue", (REVENUE, ("SalesRevenueGoodsNet",), OTHER_REVENUE))
 _net_income = Metric("netIncome", "Net income", (("NetIncomeLoss",), ("NetIncomeLossAvailableToCommonStockholdersBasic",), ("ProfitLoss",)))
 _eps = Metric("epsDiluted", "Diluted EPS", (("EarningsPerShareDiluted",), ("EarningsPerShareBasicAndDiluted",)),
               unit="USD/shares", per_share=True, additive=False)
@@ -45,11 +51,12 @@ _shares = Metric("dilutedShares", "Diluted shares",
                  unit="shares", share_count=True, additive=False)
 _dividend = Metric("dividendPerShare", "Dividends per share",
                    (("CommonStockDividendsPerShareDeclared",), ("CommonStockDividendsPerShareCashPaid",)), unit="USD/shares", per_share=True, additive=False)
-_assets = Metric("assets", "Total assets", (("Assets",),), instant=True)
+# The two sides of a balance sheet are equal, so the other total serves where assets are untagged.
+_assets = Metric("assets", "Total assets", (("Assets",), ("LiabilitiesAndStockholdersEquity",)), instant=True)
 _liabilities = Metric("liabilities", "Total liabilities", (("Liabilities",),), instant=True)
 _equity = Metric("equity", "Shareholders' equity",
-                 (("StockholdersEquity",), ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",)),
-                 instant=True)
+                 (("StockholdersEquity",), ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",),
+                  ("PartnersCapital", "MembersEquity")), instant=True)
 _cash_flow = Metric("operatingCashFlow", "Operating cash flow",
                     (("NetCashProvidedByUsedInOperatingActivities",),
                      ("NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",)))
@@ -71,7 +78,7 @@ GENERAL = (
 
 BANK = (
     _revenue,
-    Metric("netInterestIncome", "Net interest income", (("InterestIncomeExpenseNet",),)),
+    Metric("netInterestIncome", "Net interest income", (("InterestIncomeExpenseNet", "InterestRevenueExpenseNet"),)),
     Metric("noninterestIncome", "Noninterest income", (("NoninterestIncome",),)),
     Metric("creditProvision", "Provision for credit losses",
            (("ProvisionForLoanLeaseAndOtherLosses", "ProvisionForCreditLosses"),
@@ -80,6 +87,9 @@ BANK = (
     Metric("deposits", "Deposits", (("Deposits",),), instant=True),
     _assets, _liabilities, _equity,
 )
+
+# Mortgage REITs and consumer lenders: like banks, but funded by borrowing instead of deposits.
+LENDER = tuple(m for m in BANK if m.id != "deposits")
 
 INSURER = tuple(m for m in GENERAL if m.id not in {"operatingIncome", "research"})
 
@@ -92,23 +102,33 @@ HELPERS = (
                                 "TemporaryEquityCarryingAmountAttributableToParent"),), instant=True),
     Metric("_incomeToCommon", "", (("NetIncomeLossAvailableToCommonStockholdersDiluted",),
                                    ("NetIncomeLossAvailableToCommonStockholdersBasic",), ("NetIncomeLoss",))),
+    Metric("_rent", "", (("OperatingLeaseLeaseIncome",),)),
+    Metric("_commonDividends", "", (("PaymentsOfDividendsCommonStock",),)),
+    Metric("_allDividends", "", (("PaymentsOfDividends",),)),
+    Metric("_profitLoss", "", (("ProfitLoss",),)),
+    Metric("_pretax", "", ((
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"),
+        ("OperatingIncomeLoss",))),
 )
 
 REQUIRED = {
     "general": ("revenue", "netIncome", "assets", "liabilities", "equity", "operatingCashFlow"),
     "bank": ("revenue", "netInterestIncome", "netIncome", "deposits", "assets", "liabilities", "equity"),
+    "lender": ("netInterestIncome", "netIncome", "assets", "liabilities", "equity"),
     "insurer": ("revenue", "netIncome", "assets", "liabilities", "equity", "operatingCashFlow"),
 }
 
 
-def kind_for_sic(sic: str) -> str:
+def kind_for_sic(sic: str | None, takes_deposits: bool = False) -> str:
+    """Which set of line items fits. build.py moves companies that turn out to be lenders."""
     code = int(sic or 0)
-    if 6000 <= code <= 6199:
+    if 6020 <= code <= 6036 or (6000 <= code <= 6199 and takes_deposits):
         return "bank"
-    if 6300 <= code <= 6411:
+    if 6300 <= code <= 6399:
         return "insurer"
     return "general"
 
 
 def metrics_for(kind: str) -> tuple[Metric, ...]:
-    return {"bank": BANK, "insurer": INSURER}.get(kind, GENERAL)
+    return {"bank": BANK, "insurer": INSURER, "lender": LENDER}.get(kind, GENERAL)

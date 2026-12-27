@@ -4,9 +4,18 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
+import zipfile
 
 from . import config
-from .http import Client, sec_client
+from .http import Client, FetchError, sec_client
+from .universe import ANNUAL, listed
+
+TICKERS = "https://www.sec.gov/files/company_tickers_exchange.json"
+# SEC rebuilds these at about 3:00 a.m. New York time. Two downloads replace ten thousand requests.
+FACTS_ZIP = "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"
+FILINGS_ZIP = "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"
+COVER = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/R1.htm"
 
 TREASURY = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
             "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
@@ -27,28 +36,84 @@ def _save(path, body: bytes) -> None:
     partial.replace(path)
 
 
-def ticker_table(raw: dict) -> dict[str, dict]:
-    rows = (dict(zip(raw["fields"], row)) for row in raw["data"])
-    return {row["ticker"]: row for row in rows}
-
-
 def fetch_sec() -> None:
     client = sec_client()
     folder = config.CACHE / "sec"
-    body = client.get("https://www.sec.gov/files/company_tickers_exchange.json")
-    table = ticker_table(json.loads(body))
+    body = client.get(TICKERS)
     _save(folder / "company_tickers_exchange.json", body)
-    for company in config.COMPANIES:
-        ticker = company["ticker"]
-        if ticker not in table:
-            raise SystemExit(f"{ticker} is not in SEC's ticker list")
-        for number in [table[ticker]["cik"], *company.get("former_ciks", [])]:
-            cik = f"CIK{number:010d}"
-            _save(folder / "submissions" / f"{cik}.json",
-                  client.get(f"https://data.sec.gov/submissions/{cik}.json"))
-            _save(folder / "companyfacts" / f"{cik}.json",
-                  client.get(f"https://data.sec.gov/api/xbrl/companyfacts/{cik}.json"))
-        print(f"  {ticker} saved")
+    companies = listed(json.loads(body))
+    print(f"  {len(companies)} companies on US exchanges", flush=True)
+    print("  downloading every company's figures (over 1 GB)", flush=True)
+    client.download(FACTS_ZIP, folder / "companyfacts.zip")
+    print("  downloading every company's filing list (over 1 GB)", flush=True)
+    everyone = folder / "submissions-all.zip"
+    client.download(FILINGS_ZIP, everyone)
+    _keep_listed(everyone, folder / "submissions.zip", companies)
+    everyone.unlink()
+    _fetch_covers(client, folder, companies)
+
+
+def _keep_listed(source, target, companies: list[dict]) -> None:
+    """The full archive has a file for every filer ever, and its index alone takes seconds to open."""
+    wanted = [f"CIK{cik:010d}.json" for c in companies for cik in [c["cik"], *c.get("former_ciks", [])]]
+    partial = target.with_name(target.name + ".part")
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as new:
+        present = set(old.namelist())
+        for name in wanted:
+            if name in present:
+                new.writestr(name, old.read(name))
+    partial.replace(target)
+
+
+def cover_exchange(page: str, ticker: str) -> str | None:
+    """The exchange code a 10-K cover page gives for one ticker, such as NYSE or NYSEAMER."""
+    cell = r"{}</a></td>\s*((?:<td[^>]*>.*?</td>\s*)+)"
+
+    def column(name: str) -> list[str]:
+        cells = re.findall(cell.format(name), page, re.S)
+        texts = [[re.sub(r"<[^>]+>|&#160;|\s", "", c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)] for row in cells]
+        return [next((t for t in row if t), "") for row in texts]
+
+    exchanges = column("Security Exchange Name")
+    plain = lambda s: re.sub(r"[^A-Z]", "", s.upper())
+    for symbol, exchange in zip(column("Trading Symbol"), exchanges):
+        if plain(symbol) == plain(ticker):
+            return exchange or None
+    return exchanges[0] if len(set(exchanges)) == 1 and exchanges[0] else None
+
+
+def known_exchanges() -> dict[str, str | None]:
+    known = {}
+    for path in (config.EXCHANGES, config.CACHE / "sec" / "exchanges.json"):
+        if path.exists():
+            known.update(json.loads(path.read_text()))
+    return known
+
+
+def _fetch_covers(client: Client, folder, companies: list[dict]) -> None:
+    known = known_exchanges()
+    todo = []
+    with zipfile.ZipFile(folder / "submissions.zip") as archive:
+        present = set(archive.namelist())
+        for company in companies:
+            name = f"CIK{company['cik']:010d}.json"
+            if company["exchange"] != "NYSE" or company["ticker"] in known or name not in present:
+                continue
+            recent = json.loads(archive.read(name))["filings"]["recent"]
+            report = next((a for form, a in zip(recent["form"], recent["accessionNumber"]) if form in ANNUAL), None)
+            if report:
+                todo.append((company, report))
+    print(f"  reading {len(todo)} cover pages", flush=True)
+    for done, (company, report) in enumerate(todo, 1):
+        try:
+            page = client.get(COVER.format(cik=company["cik"], accession=report.replace("-", ""))).decode("utf-8", "replace")
+            known[company["ticker"]] = cover_exchange(page, company["ticker"])
+        except FetchError:
+            known[company["ticker"]] = None      # older or unusual filings have no such page
+        if done % 200 == 0:
+            print(f"    {done}", flush=True)
+            _save(folder / "exchanges.json", json.dumps(known, indent=0, sort_keys=True).encode())
+    _save(folder / "exchanges.json", json.dumps(known, indent=0, sort_keys=True).encode())
 
 
 def fetch_economy(today: dt.date | None = None) -> None:

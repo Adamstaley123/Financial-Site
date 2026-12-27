@@ -31,6 +31,8 @@ export function money(value, digits = 1) {
   return sign(value, `$${size.toFixed(0)}`);
 }
 export const percent = (value, digits = 1) => sign(value, `${Math.abs(value).toFixed(digits)}%`);
+/** For chart axes: decimals only where a tick needs them, so $1.5B is not shown as $2B. */
+export const tick = (value, unit) => (unit === 'USD' ? money(value) : unit === 'percent' ? percent(value) : show(value, unit)).replace(/\.0+(?=[KMBT%]$)/, '');
 
 /** Format a value by the unit the pipeline gives it. */
 export function show(value, unit, exact = false) {
@@ -38,7 +40,7 @@ export function show(value, unit, exact = false) {
   if (unit === 'percent') return percent(value, exact ? 2 : 1);
   if (unit === 'USD/shares') return sign(value, `$${Math.abs(value).toFixed(2)}`);
   if (unit === 'shares') {
-    return exact ? Math.round(value).toLocaleString('en-US') : `${(value / 1e9).toFixed(2)}B`;
+    return exact ? Math.round(value).toLocaleString('en-US') : value >= 1e9 ? `${(value / 1e9).toFixed(2)}B` : `${(value / 1e6).toFixed(1)}M`;
   }
   return exact ? sign(value, `$${Math.abs(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`) : money(value);
 }
@@ -60,9 +62,11 @@ export function sheet(caption, head, rows, words = 1) {
 }
 
 let companies;
-export const allCompanies = () => (companies ??= load('companies.json'));
+/** Every company, largest revenue first. `also` lists its other share classes, such as GOOG. */
+export const allCompanies = () => (companies ??= load('search.json')
+  .then((rows) => rows.map(([ticker, name, ...also]) => ({ ticker, name, also }))));
 
-/** Search box with suggestions. Matches ticker first, then any word in the name. */
+/** Search box with suggestions. Matches ticker first, then any word in the name. Ties go to the larger company. */
 export function searchBox({ id, label, placeholder, onPick }) {
   let options = [], active = 0;
   const list = h('ul', { id: `${id}-list`, role: 'listbox', 'aria-label': 'Matching companies', hidden: true });
@@ -84,8 +88,8 @@ export function searchBox({ id, label, placeholder, onPick }) {
     if (!text) { options = []; return close(); }
     const plain = (s) => s.toUpperCase().replace(/[.\-\s]/g, '');
     const found = (await allCompanies()).map((c) => {
-      const ticker = plain(c.ticker), query = plain(text);
-      const rank = ticker === query ? 0 : ticker.startsWith(query) ? 1
+      const tickers = [c.ticker, ...c.also].map(plain), query = plain(text);
+      const rank = query && tickers.includes(query) ? 0 : query && tickers[0].startsWith(query) ? 1
         : c.name.toUpperCase().split(/\W+/).some((word) => word.startsWith(text)) ? 2
           : c.name.toUpperCase().includes(text) ? 3 : 9;
       return [rank, c];
@@ -95,7 +99,7 @@ export function searchBox({ id, label, placeholder, onPick }) {
     list.replaceChildren(...(options.length
       ? options.map((c, i) => h('li', { id: `${id}-${i}`, role: 'option', onmousedown: (e) => { e.preventDefault(); pick(c); } },
         h('b', {}, c.ticker), c.name))
-      : [h('li', { className: 'none' }, 'No match. This site covers the companies listed on the home page.')]));
+      : [h('li', { className: 'none' }, 'No match. This site covers US-listed companies that file annual reports on Form 10-K, above a minimum size.')]));
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     mark();

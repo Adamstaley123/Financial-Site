@@ -5,12 +5,13 @@ import json
 import os
 import tempfile
 import unittest
+import zipfile
 import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from pipeline import economy, symbols, validate
-from pipeline.facts import Company, find_splits, fiscal_years, merge, quarters
+from pipeline import build, config, economy, fetch, symbols, universe, validate
+from pipeline.facts import Company, Year, find_splits, fiscal_years, merge, quarters, unbroken
 from pipeline.http import Client, FetchError, sec_client
 from pipeline.metrics import GENERAL, HELPERS, kind_for_sic
 
@@ -126,6 +127,62 @@ class FiscalCalendar(unittest.TestCase):
         self.assertEqual(len(fiscal_years(raw, METRICS["netIncome"], "1231")), 1)
 
 
+    def years(self, *ends, year_end="1231"):
+        raw = facts(NetIncomeLoss=[entry(f"{int(e[:4]) - 1}{e[4:]}", e, 1, f"{int(e[:4]) + 1}-02-20") for e in ends])
+        return fiscal_years(raw, METRICS["netIncome"], year_end)
+
+    def test_same_year_end_dated_two_ways_is_one_year(self):
+        self.assertEqual(len(self.years("2023-12-30", "2023-12-31", "2024-12-31")), 2)
+
+    def test_only_years_since_a_gap_are_kept(self):
+        self.assertEqual([y.label for y in unbroken(self.years("2019-12-31", "2020-12-31", "2022-12-31", "2023-12-31"))],
+                         [2022, 2023])
+
+    def test_missing_year_end_is_inferred(self):
+        self.assertEqual(len(self.years("2022-06-30", "2023-06-30", year_end=None)), 2)
+
+
+class Universe(unittest.TestCase):
+    TODAY = dt.date(2026, 12, 1)
+
+    def outside(self, public_floats=(9e8,), sic="3571", form="10-K", filed="2026-02-20", equity=None, name="X Inc"):
+        raw = {"facts": {"dei": {"EntityPublicFloat": {"units": {"USD": [
+            entry(None, f"{2020 + i}-06-30", v, f"{2021 + i}-02-20") for i, v in enumerate(public_floats)]}}},
+            "us-gaap": {"StockholdersEquity": {"units": {"USD": [entry(None, "2025-12-31", equity or 1, filed)]}}}}}
+        return universe.outside(raw, {"sic": sic, "name": name, "filings": {"recent": {"form": [form], "filingDate": [filed]}}}, self.TODAY)
+
+    def test_who_is_covered(self):
+        self.assertIsNone(self.outside())
+        self.assertIsNone(self.outside((9e8, 9e5)))                     # one year stated in thousands
+        self.assertIsNone(self.outside((), equity=3e8))                 # newly listed, no float yet
+        self.assertEqual(self.outside((2e7,)), "too small")
+        self.assertIn("shell", self.outside(sic="6770"))
+        self.assertIn("shell", self.outside(name="Bold Acquisition Corp. IV"))     # filed under another industry's code
+        self.assertIn("no 10-K (foreign", self.outside(form="20-F"))
+        self.assertIn("16 months", self.outside(filed="2024-02-20"))
+
+    def test_one_entry_per_company(self):
+        table = {"fields": ["cik", "name", "ticker", "exchange"], "data": [
+            [1652044, "Alphabet Inc.", "GOOG", "Nasdaq"], [1652044, "Alphabet Inc.", "GOOGL", "Nasdaq"],
+            [7, "MOOG INC.", "MOG-A", "NYSE"], [7, "MOOG INC.", "MOG-B", "NYSE"], [8, "OTC CO", "OTCC", "OTC"]]}
+        self.assertEqual([(c["ticker"], c["also"]) for c in universe.listed(table)], [("GOOGL", ["GOOG"]), ("MOG-A", ["MOG-B"])])
+
+    def test_names(self):
+        for given, want in {("AMAZON COM INC", "AMZN"): "Amazon.com Inc", ("Main Street Capital CORP", "MAIN"): "Main Street Capital Corp",
+                            ("Core Scientific, Inc./tx", "CORZ"): "Core Scientific, Inc.", ("TRICO BANCSHARES /", "TCBK"): "Trico Bancshares",
+                            ("M/I HOMES, INC.", "MHO"): "M/I Homes, Inc.", ("CULLEN/FROST BANKERS, INC.", "CFR"): "Cullen/Frost Bankers, Inc.",
+                            ("ABERCROMBIE & FITCH CO /DE/", "ANF"): "Abercrombie & Fitch Co",
+                            ("ATN INTERNATIONAL, INC.", "ATNI"): "ATN International, Inc.",
+                            ("MCDONALD'S CORP", "MCD"): "McDonald's Corp",
+                            ("eBay Inc.", "EBAY"): "eBay Inc.", ("ELI LILLY & Co", "LLY"): "Eli Lilly & Co", ("BANK OF HAWAII CORP", "BOH"): "Bank of Hawaii Corp"}.items():
+            self.assertEqual(universe.display_name(*given), want)
+
+    def test_sectors(self):
+        for sic, want in {"2834": "Health care", "6798": "Real estate", "6022": "Banking", "6211": "Financial services",
+                          "3711": "Consumer discretionary", "7372": "Technology", None: "Other"}.items():
+            self.assertEqual(universe.sector(sic), want)
+
+
 class Quarters(unittest.TestCase):
     def rows(self, nine_months=75, restated=None):
         rows = [entry("2024-01-01", "2024-03-31", 20, "2024-05-01", "10-Q"),
@@ -154,13 +211,24 @@ class Quarters(unittest.TestCase):
 
 class Symbols(unittest.TestCase):
     def test_translation(self):
-        for given, want in {("AAPL", "Nasdaq"): "NASDAQ:AAPL", ("BRK-B", "NYSE"): "NYSE:BRK.B",
-                            ("NEE-PN", "NYSE"): None, ("ABC", None): None, ("ABC", "Elsewhere"): None}.items():
+        for given, want in {("AAPL", "Nasdaq"): ["NASDAQ:AAPL"], ("BRK-B", "NYSE"): ["NYSE:BRK.B", "AMEX:BRK.B"],
+                            ("EVI", "NYSE", "NYSEAMER"): ["AMEX:EVI", "NYSE:EVI"],
+                            ("NEE-PN", "NYSE"): [], ("ABC", None): [], ("ABC", "Elsewhere"): []}.items():
             self.assertEqual(symbols.tradingview(*given), want)
+
+    def test_exchange_is_read_from_the_cover_page(self):
+        row = '<tr><td class="pl"><a href="#">{}</a></td>\n<td class="text">&#160;<span></span></td>\n<td class="text">{}<span></span>\n</td></tr>'
+        page = "".join(row.format(*r) for r in [("Trading Symbol", "MOG.A"), ("Security Exchange Name", "NYSEAMER"),
+                                                ("Trading Symbol", "MOG PR B"), ("Security Exchange Name", "NYSE")])
+        self.assertEqual(fetch.cover_exchange(page, "MOG-A"), "NYSEAMER")
+        self.assertIsNone(fetch.cover_exchange(page, "XYZ"))
+        self.assertIsNone(fetch.cover_exchange("<html></html>", "XYZ"))
 
     def test_industry_codes(self):
         self.assertEqual([kind_for_sic(s) for s in ("6021", "6331", "3571", "")],
                          ["bank", "insurer", "general", "general"])
+        # A card lender is only a bank if it takes deposits.
+        self.assertEqual([kind_for_sic("6141"), kind_for_sic("6141", True)], ["general", "bank"])
 
 
 class Http(unittest.TestCase):
@@ -199,6 +267,23 @@ class Http(unittest.TestCase):
             sec_client()
 
 
+    def test_cut_off_download_is_retried_and_never_kept(self):
+        def reply(body, length):
+            response = mock.MagicMock()
+            response.__enter__.return_value = mock.Mock(read=io.BytesIO(body).read, headers={"Content-Length": str(length)})
+            return response
+        replies = [reply(b"half", 8), reply(b"complete", 8)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "big.zip")
+            client = Client("test", sleep=lambda s: None, opener=lambda request, timeout: replies.pop(0))
+            client.download("https://example.test", path)
+            self.assertEqual(path.read_bytes(), b"complete")
+            replies.append(reply(b"half", 8))
+            with self.assertRaises(FetchError):
+                Client("test", attempts=1, opener=lambda request, timeout: replies.pop(0)).download("https://example.test", path)
+            self.assertEqual(path.read_bytes(), b"complete")
+
+
 class Inflation(unittest.TestCase):
     def test_unpublished_month_stays_blank(self):
         def series(name):
@@ -223,13 +308,16 @@ class Validation(unittest.TestCase):
         count = 5
         point = lambda v: [{"v": v} for _ in range(count)]
         self.good = {
-            "ticker": "TEST", "kind": "general", "chart": {"tradingview": "NYSE:TEST"}, "absent": [],
-            "annual": {"periods": [{"label": f"FY{y}", "end": f"{y}-12-31"} for y in range(2021, 2026)],
+            "ticker": "TEST", "kind": "general", "chart": {"tradingview": ["NYSE:TEST"]}, "absent": [], "notes": [],
+            "annual": {"periods": [{"label": f"FY{y}", "start": f"{y}-01-01", "end": f"{y}-12-31"} for y in range(2021, 2026)],
                        "values": {"revenue": point(100), "netIncome": point(10), "epsDiluted": point(1),
                                   "dilutedShares": point(10), "assets": point(50), "liabilities": point(30),
-                                  "equity": point(20), "operatingCashFlow": point(12)}},
-            "quarterly": {"periods": [{"end": "2025-12-31"}]},
-            "_checks": {"sheetMismatch": [None] * count, "incomeToCommon": [10] * count, "tagBreaks": {}}}
+                                  "equity": point(20), "operatingCashFlow": point(12), "returnOnEquity": point(50),
+                                  "dividendPerShare": [None] * count}},
+            "quarterly": {"periods": [{"start": "2025-10-01", "end": "2025-12-31"}], "values": {"revenue": [None]}},
+            "_checks": {"sheetMismatch": [None] * count, "incomeToCommon": [10] * count, "tagBreaks": {},
+                        "partialRevenue": [False] * count, "pretax": [12] * count, "coverShares": [10] * count,
+                        "commonDividends": [None] * count, "allDividends": [None] * count}}
 
     def errors(self, change=None):
         broken = copy.deepcopy(self.good)
@@ -256,6 +344,192 @@ class Validation(unittest.TestCase):
         for message, change in cases.items():
             with self.subTest(message):
                 self.assertTrue(any(message in e for e in self.errors(change)), self.errors(change))
+
+    def test_doubtful_figures_are_blanked_not_the_company(self):
+        company = copy.deepcopy(self.good)
+        company["annual"]["values"]["dilutedShares"][4] = {"v": 47}
+        company["_checks"]["sheetMismatch"][1] = (50, 60)
+        self.assertIsNone(validate.hold_reason(company, self.TODAY))
+        validate.blank_doubtful(company)
+        values = company["annual"]["values"]
+        self.assertEqual([p is None for p in values["epsDiluted"]], [False, False, False, False, True])
+        self.assertEqual([p is None for p in values["assets"]], [False, True, False, False, False])
+        self.assertEqual([p is None for p in values["returnOnEquity"]], [False, True, True, False, False])
+        self.assertEqual(len(company["notes"]), 2)
+
+    def repaired(self, change):
+        company = copy.deepcopy(self.good)
+        change(company["annual"]["values"], company["_checks"])
+        validate.blank_doubtful(company)
+        return {k: v[4] and v[4]["v"] for k, v in company["annual"]["values"].items()}, company["notes"]
+
+    def test_slips_in_units_and_sign_are_corrected(self):
+        wrong = lambda metric, v: lambda values, _: values[metric].__setitem__(4, {"v": v})
+        self.assertEqual(self.repaired(wrong("dilutedShares", 10000))[0]["dilutedShares"], 10)
+        self.assertEqual(self.repaired(wrong("epsDiluted", 100))[0]["epsDiluted"], 1)       # in cents
+        self.assertEqual(self.repaired(wrong("epsDiluted", -1))[0]["epsDiluted"], 1)        # pre-tax income is a profit
+        def loss_as_profit(values, checks):
+            values["epsDiluted"][4], checks["pretax"][4] = {"v": -1}, -12
+        self.assertEqual(self.repaired(loss_as_profit)[0]["netIncome"], -10)
+        def no_eps(values, _):
+            values["epsDiluted"][4], values["dilutedShares"][4] = None, {"v": 11000}
+        self.assertEqual(self.repaired(no_eps)[0]["dilutedShares"], 11)
+
+    def test_quarterly_dividend_given_as_annual_is_blanked(self):
+        def dividend(per_share):
+            def change(values, checks):
+                values["dilutedShares"][4], values["epsDiluted"][4] = {"v": 1e7}, {"v": 1e-6}
+                values["dividendPerShare"][4], checks["commonDividends"][4] = {"v": per_share}, 4e6
+            return self.repaired(change)[0]["dividendPerShare"]
+        self.assertEqual((dividend(0.4), dividend(0.1)), (0.4, None))
+        self.assertTrue(validate._dividend_doubtful(3.48, 124e6, 571e6, None, [4.49, 4.72]))       # Clorox: three quarters
+        self.assertFalse(validate._dividend_doubtful(3.48, 124e6, 431e6, None, [4.49, 4.72]))      # a real cut
+
+    def test_quarters_must_fit_their_year(self):
+        def quarters(*amounts):
+            company = copy.deepcopy(self.good)
+            ends = ("03-31", "06-30", "09-30", "12-31")
+            company["quarterly"] = {"periods": [{"start": f"2025-{e[:2]}-01", "end": f"2025-{e}"} for e in ends],
+                                    "values": {"revenue": [{"v": v} for v in amounts]}}
+            validate._check_quarters(company)
+            return [p and p["v"] for p in company["quarterly"]["values"]["revenue"]], len(company["notes"])
+        self.assertEqual(quarters(25, 25, 25, 25), ([25, 25, 25, 25], 0))
+        self.assertEqual(quarters(25, 25, 25, 100), ([25, 25, 25, None], 0))
+        self.assertEqual(quarters(35, 35, 35, 35), ([35, 35, 35, 35], 1))
+
+    def test_companies_we_cannot_trust_are_held(self):
+        def held(change):
+            company = copy.deepcopy(self.good)
+            change(company["annual"])
+            return validate.hold_reason(company, self.TODAY)
+        self.assertIn("out of date", held(lambda a: a["periods"][4].update(end="2024-06-30")))
+        self.assertIn("assets", held(lambda a: a["values"]["assets"].__setitem__(4, None)))
+        self.assertIn("too few", held(lambda a: a.update(periods=a["periods"][:1])))
+
+    def test_only_widespread_trouble_stops_the_build(self):
+        ten = [{"ticker": c["ticker"], "status": "published"} for c in config.COMPANIES]
+        more = [{"ticker": f"X{i}", "status": "published"} for i in range(config.MIN_COMPANIES)]
+        held = [{"ticker": f"H{i}", "status": "held", "reason": "x"} for i in range(1000)]
+        self.assertEqual(validate.check_coverage(ten + more + held[:5], True), [])
+        self.assertEqual(len(validate.check_coverage(ten + more + held, True)), 1)
+        self.assertEqual(len(validate.check_coverage(ten, True)), 1)
+        self.assertIn("AAPL", validate.check_coverage(ten[1:] + more, True)[0])
+
+
+class SplitTraps(unittest.TestCase):
+    def splits(self, *versions, tag="WeightedAverageNumberOfDilutedSharesOutstanding", eps=()):
+        """Each version is (filed, share count) for the same two periods."""
+        tags = {tag: {"units": {"shares": [entry(*period, v, filed) for period in (Y17, Y18) for filed, v in versions]}}}
+        tags["EarningsPerShareDiluted"] = {"units": {"USD/shares": [entry(*Y18, v, filed) for filed, v in eps]}}
+        return [(s.ratio, s.by) for s in find_splits({"facts": {"us-gaap": tags}}, METRICS["dilutedShares"], METRICS["epsDiluted"])]
+
+    def test_two_splits_are_not_also_counted_as_one(self):
+        """Copart: 2-for-1 in 2022 and again in 2023."""
+        rows = {"WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": [
+            *(entry(*p, v, f) for p in (Y17, Y18) for f, v in (("2022-09-28", 480), ("2022-11-18", 960))),
+            *(entry(a, b, v, f) for a, b in (("2020-08-01", "2021-07-31"), ("2021-08-01", "2022-07-31"))
+              for f, v in (("2022-09-28", 480), ("2023-09-28", 1920))),
+            *(entry(a, b, v, f) for a, b in (("2022-08-01", "2022-10-31"), ("2022-11-01", "2023-01-31"))
+              for f, v in (("2023-02-20", 960), ("2023-11-21", 1920)))]}}}
+        found = find_splits({"facts": {"us-gaap": rows}}, METRICS["dilutedShares"], METRICS["epsDiluted"])
+        self.assertEqual([(s.ratio, s.by) for s in found], [(2, "2022-11-18"), (2, "2023-09-28")])
+
+    def test_change_of_units_is_not_a_split(self):
+        versions = ("2022-03-01", 200_000), ("2024-05-07", 10_000_000)      # Agenus: thousands, then 1-for-20
+        self.assertEqual(self.splits(*versions, eps=(("2022-03-01", -0.5), ("2024-05-07", -10))), [])
+        self.assertEqual(self.splits(*versions, eps=(("2022-03-01", 50), ("2024-05-07", 1))), [(50, "2024-05-07")])
+
+    def test_basic_share_count_also_reveals_a_split(self):
+        rows = [entry(a, b, v, f) for a, b in (Y17, Y18, ("2018-10-01", "2019-09-30")) for f, v in (("2021-02-18", 137), ("2023-03-01", 45.67))]
+        raw = facts(unit="shares", WeightedAverageNumberOfSharesOutstandingBasic=rows)
+        self.assertEqual([(s.ratio, s.by) for s in find_splits(raw, METRICS["dilutedShares"], METRICS["epsDiluted"])], [(1 / 3, "2023-03-01")])
+
+    def test_slightly_different_ratios_are_one_split(self):
+        """Scilex: each quarter restated by a different ratio around the real 1-for-35."""
+        rows = [entry(*Y17, v, f) for f, v in (("2024-05-10", 3500), ("2025-05-14", 100))] * 2 + [
+            entry(*Y18, v, f) for f, v in (("2024-05-10", 3500), ("2025-05-14", 100))] + [
+            entry(a, b, v, f) for a, b in (("2024-04-01", "2024-06-30"), ("2024-01-01", "2024-06-30"))
+            for f, v in (("2024-08-10", 2800), ("2025-08-13", 100))]
+        found = find_splits(facts(unit="shares", WeightedAverageNumberOfDilutedSharesOutstanding=rows), METRICS["dilutedShares"], METRICS["epsDiluted"])
+        self.assertEqual([(round(1 / s.ratio), s.by) for s in found], [(35, "2025-05-14")])
+
+
+class RevenueTotals(unittest.TestCase):
+    CONTRACTS = "RevenueFromContractWithCustomerExcludingAssessedTax"
+
+    def revenue(self, **tags):
+        return company(facts(**{k: [entry(*Y18, v, "2018-11-05")] for k, v in tags.items()})).value("revenue", *Y18).value
+
+    def test_part_of_revenue_is_not_taken_for_the_total(self):
+        self.assertEqual(self.revenue(Revenues=0, **{self.CONTRACTS: 4000}), 4000)                 # Flowserve
+        self.assertEqual(self.revenue(Revenues=133, **{self.CONTRACTS: 979}), 979)                 # Verra Mobility
+        self.assertEqual(self.revenue(Revenues=100, **{self.CONTRACTS: 110}), 100)                 # hedging losses
+        self.assertEqual(self.revenue(Revenues=81, **{self.CONTRACTS: 81000}), 81)                 # rival in wrong units
+        self.assertEqual(self.revenue(Revenues=100, GrossProfit=40, CostOfRevenue=70, **{self.CONTRACTS: 110}), 110)
+
+    def test_quarter_dated_as_a_year_is_ignored(self):
+        raw = facts(Revenues=[entry(*Y18, 9100, "2018-11-05"), entry(*Y18, 1831, "2019-02-01", form="10-Q")])
+        self.assertEqual(company(raw).value("revenue", *Y18).value, 9100)                          # Comfort Systems
+
+    def test_partial_figure_without_a_better_one_is_flagged(self):
+        year = Year(*Y18, 2018)
+        def partial(value, **more):
+            return company(facts(Revenues=[entry(*Y18, value, "2018-11-05")], **more)).partial_revenue(year)
+        books = {"GrossProfit": [entry(*Y18, 20, "2018-11-05")], "CostOfRevenue": [entry(*Y18, 80, "2018-11-05")]}
+        self.assertEqual((partial(100, **books), partial(3, **books), partial(3)), (False, True, False))
+
+
+class Bank(unittest.TestCase):
+    def test_revenue_tag_is_used_only_if_it_is_net_revenue(self):
+        point = lambda v: {"v": v, "filing": "f"}
+        self.assertEqual(build._bank_revenue(point(100.2), point(70), point(30))["v"], 100.2)
+        self.assertEqual(build._bank_revenue(point(150), point(70), point(30))["v"], 100)     # gross of interest paid
+        self.assertEqual(build._bank_revenue(None, point(70), point(30))["v"], 100)
+        self.assertIsNone(build._bank_revenue(point(150), None, point(30)))
+
+
+class BulkRun(unittest.TestCase):
+    """The whole SEC path, from the two archives to checked companies, without a network."""
+
+    def test_one_bad_company_does_not_stop_the_rest(self):
+        def company(cik, income=10):
+            years = range(2021, 2026)
+            flow = lambda v: [entry(f"{y}-01-01", f"{y}-12-31", v, f"{y + 1}-02-20", accn=f"{cik}-{y}", fy=y) for y in years]
+            stock = lambda v: [entry(None, f"{y}-12-31", v, f"{y + 1}-02-20", accn=f"{cik}-{y}", fy=y) for y in years]
+            raw = facts(NetIncomeLoss=flow(income), Revenues=flow(100), Assets=stock(50), StockholdersEquity=stock(20))
+            raw["facts"]["dei"] = {"EntityPublicFloat": {"units": {"USD": [entry(None, "2025-06-30", 9e8, "2026-02-20")]}}}
+            return {"cik": cik, **raw}
+        filings = {"form": ["10-K"], "filingDate": ["2026-02-20"], "reportDate": ["2025-12-31"], "accessionNumber": ["0-1"]}
+        about = lambda cik: {"cik": str(cik), "name": "X", "sic": "3571", "sicDescription": "", "fiscalYearEnd": "1231",
+                             "filings": {"recent": filings}}
+        archives = {"companyfacts": {1: company(1), 2: company(2, income="ten")},
+                    "submissions": {1: about(1), 2: about(2), 999: about(999)}}
+
+        def download(url, path):
+            kind = "companyfacts" if "companyfacts" in url else "submissions"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(path, "w") as archive:
+                for cik, body in archives[kind].items():
+                    archive.writestr(f"CIK{cik:010d}.json", json.dumps(body))
+        table = {"fields": ["cik", "name", "ticker", "exchange"],
+                 "data": [[1, "GOOD CO", "GOOD", "NYSE"], [2, "BAD CO", "BAD", "Nasdaq"], [3, "GONE CO", "GONE", "Nasdaq"]]}
+        cover = b'<td><a href="#">Security Exchange Name</a></td> <td class="text">NYSEAMER</td>'
+        client = mock.Mock(download=download, get=lambda url: cover if "R1" in url else json.dumps(table).encode())
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(config, "CACHE", Path(folder)), \
+                mock.patch.object(config, "EXCHANGES", Path(folder, "none.json")), \
+                mock.patch.object(fetch, "sec_client", lambda: client), mock.patch("builtins.print"), \
+                mock.patch.object(build.dt, "date", mock.Mock(wraps=dt.date, today=lambda: dt.date(2026, 3, 1),
+                                                              fromisoformat=dt.date.fromisoformat)):
+            fetch.fetch_sec()
+            sec = Path(folder, "sec")
+            with zipfile.ZipFile(sec / "submissions.zip") as kept:
+                self.assertEqual(len(kept.namelist()), 2)       # 999 is not listed on an exchange
+            build._start_worker(sec)
+            good, bad, gone = (build.process(e) for e in universe.listed(table))
+        self.assertEqual([r["status"] for r in (good, bad, gone)], ["published", "held", "outside"])
+        self.assertIn("could not be read", bad["reason"])
+        self.assertEqual(json.loads(good["json"])["chart"]["tradingview"], ["AMEX:GOOD", "NYSE:GOOD"])
+        self.assertEqual(good["summary"]["revenue"], 100)
 
 
 if __name__ == "__main__":

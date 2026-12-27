@@ -3,14 +3,19 @@ from __future__ import annotations
 
 import sys
 
-from .build import build
+from . import config
+from .build import build, report
 from .fetch import fetch_economy, fetch_sec
 from .http import FetchError
 from .validate import validate
 
 
 def build_and_validate() -> None:
-    errors, warnings = validate(build())
+    result = build()
+    summary = report(result["companies"])
+    (config.CACHE / "report.txt").write_text(summary)
+    print(summary.split("\n\n")[0])
+    errors, warnings = validate(result)
     for warning in warnings:
         print(f"warning: {warning}")
     for error in errors:
@@ -35,4 +40,5 @@ def main() -> None:
         raise SystemExit(f"ERROR: {error}") from None
 
 
-main()
+if __name__ == "__main__":      # worker processes import this file too
+    main()

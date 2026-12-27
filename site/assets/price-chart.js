@@ -1,7 +1,7 @@
 // The only file that knows which company supplies price charts.
 //
 // To switch supplier: add an entry to PROVIDERS, change ACTIVE, and have the pipeline write
-// that supplier's symbol into each company's "chart" object (pipeline/symbols.py).
+// that supplier's symbols into each company's "chart" object (pipeline/symbols.py), best guess first.
 // Prices are drawn by the supplier in the reader's browser. We never read or store them.
 
 const PROVIDERS = {
@@ -24,10 +24,11 @@ const PROVIDERS = {
 };
 const ACTIVE = 'tradingview';
 
-/** Draw a price chart in `box`. `symbols` maps provider id to that provider's symbol. */
+/** Draw a price chart in `box`. `symbols` maps provider id to that provider's symbols, best guess first. */
 export async function mountPriceChart(box, symbols) {
   const provider = PROVIDERS[ACTIVE];
-  const symbol = symbols?.[ACTIVE];
+  const [first, second] = symbols?.[ACTIVE] ?? [];
+  let symbol = first;
   if (!symbol) {
     box.classList.remove('price-chart');
     box.textContent = 'No price chart is available for this company.';
@@ -38,6 +39,15 @@ export async function mountPriceChart(box, symbols) {
   try {
     await draw();
     scheme.addEventListener('change', draw);
+    if (second) {
+      // The widget cannot tell the page that a symbol is wrong, so the reader has to.
+      const swap = document.createElement('button');
+      swap.type = 'button';
+      swap.className = 'link';
+      swap.textContent = 'Chart missing? Try the other New York exchange';
+      swap.addEventListener('click', () => { symbol = symbol === first ? second : first; draw(); });
+      box.after(swap);
+    }
   } catch {
     const link = document.createElement('a');
     link.href = provider.link(symbol);

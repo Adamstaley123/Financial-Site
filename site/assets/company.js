@@ -1,4 +1,4 @@
-import { allCompanies, companySearch, day, h, load, money, NONE, page, percent, sheet, show } from './common.js';
+import { allCompanies, companySearch, day, h, load, money, NONE, page, percent, sheet, show, tick } from './common.js';
 import { barChart } from './chart.js';
 import { mountPriceChart } from './price-chart.js';
 
@@ -7,6 +7,10 @@ const HOW = {
   'year-to-date difference': 'Calculated: the year-to-date figure less the previous one, because companies do not report this quarter on its own.',
   'liabilities and equity minus equity': 'Calculated: total liabilities and equity, less equity. The company does not report a liabilities total.',
   'operating cash flow minus capital expenditure': 'Calculated: operating cash flow less capital expenditure.',
+  'net interest income plus noninterest income': 'Calculated: net interest income plus noninterest income, the usual measure of revenue for a bank.',
+  'units corrected': 'The filing gives this number in the wrong units, such as thousands. This site corrected it so that earnings per share times shares equals net income.',
+  'cover units corrected': 'The filing gives this number in the wrong units, such as thousands. This site corrected it to fit the share count on the filing\u2019s cover.',
+  'sign corrected': 'The filing gives this number the wrong sign, a loss as a profit or the reverse. This site corrected it to agree with the rest of the income statement.',
   'net income / revenue': 'Calculated: net income divided by revenue.',
   'operating income / revenue': 'Calculated: operating income divided by revenue.',
   'net income / average equity': "Calculated: net income divided by the average of opening and closing shareholders' equity.",
@@ -59,7 +63,7 @@ function explorer(company) {
     const { label, unit } = company.metrics[metric];
     chart.replaceChildren(barChart({
       label: `${label}, ${view}`, format: (v) => show(v, unit),
-      tickFormat: (v) => (unit === 'USD' ? money(v, Math.abs(v) >= 1e9 && Math.abs(v) < 1e10 && v % 1e9 ? 1 : 0) : show(v, unit)),
+      tickFormat: (v) => tick(v, unit),
       bars: periods.map((p, i) => ({ label: view === 'annual' ? p.label : p.label.replace(' FY20', " '"),
         value: values[metric][i]?.v ?? null, note: `${p.label}, ended ${day(p.end)}` })),
     }));
@@ -98,13 +102,14 @@ function filings(title, id, list) {
 page(async () => {
   const target = document.getElementById('company');
   const wanted = (new URLSearchParams(location.search).get('ticker') ?? '').toUpperCase().replace('.', '-');
-  const listed = (await allCompanies()).find((c) => c.ticker === wanted);
+  const all = await allCompanies();
+  const listed = all.find((c) => c.ticker === wanted) ?? all.find((c) => c.also.includes(wanted));
   if (!listed) {
     target.replaceChildren(h('h1', {}, wanted ? `${wanted} is not covered here` : 'Choose a company'),
       h('p', { className: 'lead' }, 'Search for a company, or pick one from the ', h('a', { href: 'index.html#all' }, 'full list'), '.'), companySearch('missing'));
     return;
   }
-  const company = await load(`companies/${encodeURIComponent(wanted)}.json`);
+  const company = await load(`companies/${encodeURIComponent(listed.ticker)}.json`);
   document.title = `${company.name} (${company.ticker}) | As Filed`;
   const last = company.annual.periods.length - 1, year = company.annual.periods[last];
   const fact = (id) => {
@@ -124,7 +129,7 @@ page(async () => {
     h('div', { className: 'stock-head' }, h('h1', {}, company.name), h('span', { className: 'ticker' }, `${company.ticker} on ${company.exchange}`)),
     h('p', { className: 'lead' }, `${company.sector}. `, h('a', { href: `compare.html?tickers=${encodeURIComponent(company.ticker)}` }, 'Compare with others')),
     ...company.absent.length ? [h('p', { className: 'notice' }, `SEC's data feed does not yet include ${company.absent.length === 1 ? 'a report' : `${company.absent.length} reports`} this company has filed: `,
-      ...company.absent.flatMap((f, i) => [i ? ' and ' : '', h('a', { href: f.url }, `${f.form} for ${day(f.period)}`)]), '. The figures below stop before that.')] : [],
+      ...company.absent.flatMap((f, i) => [i ? ' and ' : '', h('a', { href: f.url }, `${f.form} for ${day(f.period)}`)]), '. Figures only found there are missing below.')] : [],
     h('div', { className: 'split' },
       h('section', { 'aria-labelledby': 'price' }, h('h2', { id: 'price' }, 'Share price'),
         h('p', { className: 'sub' }, 'Delayed prices, supplied by TradingView.'), chart),

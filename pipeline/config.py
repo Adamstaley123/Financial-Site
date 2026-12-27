@@ -1,4 +1,4 @@
-"""What the site covers, and the few facts SEC data cannot tell us."""
+"""Settings, and the few facts SEC data cannot tell us."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,14 +8,22 @@ CACHE = ROOT / "cache"
 DIST = ROOT / "dist"
 SITE = ROOT / "site"
 
-# Tickers in SEC spelling. Everything else about a company comes from EDGAR.
-# "name" replaces SEC's filing name (often "NEXTERA ENERGY INC"). "sector" is our own grouping;
-# SEC only publishes SIC industry codes.
+# Companies need a public float of at least this much on one of their last three 10-Ks.
+MIN_FLOAT = 50e6
+LISTED_ON = {"Nasdaq", "NYSE", "CBOE", "TXSE"}
+# A full build with fewer companies, or more than this share held back, is not published.
+MIN_COMPANIES = 3000
+MAX_HELD_SHARE = 0.05
+FIRST_YEARS = 2      # fewest fiscal years worth showing
+
+# Every other company is found by universe.py. These ten had their figures checked by hand
+# against their 10-Ks, so any doubt about one of them stops the whole build.
+# "name" and "sector" replace what we would work out from SEC's data.
 COMPANIES = [
     {"ticker": "AAPL", "name": "Apple", "sector": "Technology"},
     {"ticker": "GOOGL", "name": "Alphabet", "sector": "Communication services"},
     {"ticker": "JPM", "name": "JPMorgan Chase", "sector": "Banking"},
-    {"ticker": "BRK-B", "name": "Berkshire Hathaway", "sector": "Insurance and conglomerates"},
+    {"ticker": "BRK-B", "name": "Berkshire Hathaway", "sector": "Insurance"},
     {"ticker": "JNJ", "name": "Johnson & Johnson", "sector": "Health care"},
     # A 2026 reorganisation gave Exxon Mobil a new registrant; its history is under the old CIK.
     {"ticker": "XOM", "name": "Exxon Mobil", "sector": "Energy", "former_ciks": [34088]},
@@ -44,6 +52,9 @@ OMIT = {
     # Until its 2018 10-K, Exxon's "Revenues" left out other income. Later years include it,
     # and 2016 was never restated to match.
     "XOM": {("revenue", "2016-12-31")},
+    # These use the tag for one small line, with no total beside it to give that away.
+    "TIPT": {("revenue", f"{year}-12-31") for year in (2023, 2024, 2025)},
+    "ATLC": {("revenue", f"{year}-12-31") for year in (2017, 2018)},
 }
 
 # Shown on the company page: what a reader needs to know before comparing these figures.
@@ -62,6 +73,10 @@ NOTES = {
     "XOM": ["Revenue is Exxon's \"total revenues and other income\". FY2016 is blank because it was "
             "only reported without the other income."],
 }
+
+# Which exchange each NYSE-group ticker names on its 10-K cover. SEC's ticker file calls NYSE American
+# "NYSE", but chart suppliers do not. Copied from cache/sec/exchanges.json so nightly runs only look up new ones.
+EXCHANGES = Path(__file__).with_name("exchanges.json")
 
 ANNUAL_YEARS = 10
 QUARTERS = 12
