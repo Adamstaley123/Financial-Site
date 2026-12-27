@@ -11,6 +11,10 @@ const HOW = {
   'units corrected': 'The filing gives this number in the wrong units, such as thousands. This site corrected it so that earnings per share times shares equals net income.',
   'cover units corrected': 'The filing gives this number in the wrong units, such as thousands. This site corrected it to fit the share count on the filing\u2019s cover.',
   'sign corrected': 'The filing gives this number the wrong sign, a loss as a profit or the reverse. This site corrected it to agree with the rest of the income statement.',
+  'copied from the filing': 'Copied by hand from the filing, because SEC\u2019s data feed leaves it out.',
+  'dates corrected': 'The filing gives this full-year number the dates of the last quarter. This site corrected them.',
+  'gross profit plus cost of sales': 'Calculated: gross profit plus cost of sales. SEC\u2019s data has no revenue figure for this year.',
+  'operating income plus costs': 'Calculated: operating income plus total costs. SEC\u2019s data has no revenue figure for this year.',
   'net income / revenue': 'Calculated: net income divided by revenue.',
   'operating income / revenue': 'Calculated: operating income divided by revenue.',
   'net income / average equity': "Calculated: net income divided by the average of opening and closing shareholders' equity.",
@@ -113,7 +117,7 @@ page(async () => {
   document.title = `${company.name} (${company.ticker}) | As Filed`;
   const last = company.annual.periods.length - 1, year = company.annual.periods[last];
   const fact = (id) => {
-    const values = company.annual.values[id], now = values?.[last], before = values?.[last - 1];
+    const values = company.annual.values[id], now = values?.[last], before = year.afterGap ? null : values?.[last - 1];
     if (!now) return null;
     const { label, unit } = company.metrics[id];
     let note = '';
@@ -130,6 +134,7 @@ page(async () => {
     h('p', { className: 'lead' }, `${company.sector}. `, h('a', { href: `compare.html?tickers=${encodeURIComponent(company.ticker)}` }, 'Compare with others')),
     ...company.absent.length ? [h('p', { className: 'notice' }, `SEC's data feed does not yet include ${company.absent.length === 1 ? 'a report' : `${company.absent.length} reports`} this company has filed: `,
       ...company.absent.flatMap((f, i) => [i ? ' and ' : '', h('a', { href: f.url }, `${f.form} for ${day(f.period)}`)]), '. Figures only found there are missing below.')] : [],
+    ...company.notice ? [h('p', { className: 'notice' }, company.notice)] : [],
     h('div', { className: 'split' },
       h('section', { 'aria-labelledby': 'price' }, h('h2', { id: 'price' }, 'Share price'),
         h('p', { className: 'sub' }, 'Delayed prices, supplied by TradingView.'), chart),

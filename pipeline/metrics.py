@@ -39,6 +39,18 @@ REVENUE = (
 OTHER_REVENUE = ("RegulatedOperatingRevenue", "RealEstateRevenueNet", "GrossInvestmentIncomeOperating",
                  "HealthCareOrganizationRevenueNetOfPatientServiceRevenueProvisions", "HealthCareOrganizationRevenue")
 
+# Tags with other uses, taken as revenue only where income plus costs comes to the same figure.
+UNUSUAL_REVENUE = ("InvestmentBankingRevenue", "InvestmentIncomeNet", "InvestmentIncomeNonoperating",
+                   "InterestAndDividendIncomeOperating", "InvestmentIncomeInterestAndDividend")
+# (income, costs, what the page says). Without a text, the sum can confirm a figure but not stand in for one,
+# because operating expenses often leave out cost of sales.
+COSTS = (
+    ("GrossProfit", ("CostOfRevenue", "CostOfGoodsAndServicesSold"), "gross profit plus cost of sales"),
+    ("OperatingIncomeLoss", ("CostsAndExpenses",), "operating income plus costs"),
+    ("OperatingIncomeLoss", ("OperatingExpenses",), ""),
+    ("NetInvestmentIncome", ("OperatingExpenses", "CostsAndExpenses", "InvestmentIncomeInvestmentExpense"), ""),
+)
+
 NET_INTEREST = {"InterestIncomeExpenseNet", "InterestRevenueExpenseNet"}
 
 _revenue = Metric("revenue", "Revenue", (REVENUE, ("SalesRevenueGoodsNet",), OTHER_REVENUE))

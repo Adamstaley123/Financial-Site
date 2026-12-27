@@ -60,6 +60,8 @@ def outside(raw: dict | None, submissions: dict | None, today: dt.date) -> str |
     if (today - dt.date.fromisoformat(max(reports))).days > 480:
         return "no 10-K in the last 16 months"
     gaap = raw["facts"].get("us-gaap", {})
+    if re.search(r"\b(ETF|bitcoin (fund|trust)|ethereum (fund|trust))\b", submissions["name"], re.I):
+        return NOT_OPERATING["6221"]
     if re.search(r"\bacquisition (corp|co|company|holdings)\b", submissions["name"], re.I) and not any(t in gaap for t in REVENUE):
         return NOT_OPERATING["6770"]      # some shells carry another industry's code
     if units := gaap.get("Assets", {}).get("units", {}):

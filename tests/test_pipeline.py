@@ -10,8 +10,8 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from pipeline import build, config, economy, fetch, symbols, universe, validate
-from pipeline.facts import Company, Year, find_splits, fiscal_years, merge, quarters, unbroken
+from pipeline import build, config, economy, fetch, repairs, symbols, universe, validate
+from pipeline.facts import Company, Year, find_splits, fiscal_years, merge, published_years, quarters
 from pipeline.http import Client, FetchError, sec_client
 from pipeline.metrics import GENERAL, HELPERS, kind_for_sic
 
@@ -135,8 +135,44 @@ class FiscalCalendar(unittest.TestCase):
         self.assertEqual(len(self.years("2023-12-30", "2023-12-31", "2024-12-31")), 2)
 
     def test_only_years_since_a_gap_are_kept(self):
-        self.assertEqual([y.label for y in unbroken(self.years("2019-12-31", "2020-12-31", "2022-12-31", "2023-12-31"))],
-                         [2022, 2023])
+        raw = facts(NetIncomeLoss=[])
+        years = self.years("2019-12-31", "2020-12-31", "2022-12-31", "2023-12-31")
+        self.assertEqual([y.label for y in published_years(raw, METRICS["netIncome"], years)[0]], [2022, 2023])
+
+    def shown(self, year_end, *periods, form="10-KT"):
+        full = lambda s, e: (dt.date.fromisoformat(e) - dt.date.fromisoformat(s)).days > 350
+        raw = facts(NetIncomeLoss=[entry(s, e, 1, "2026-12-01", "10-K" if full(s, e) else form) for s, e in periods])
+        years, gaps = published_years(raw, METRICS["netIncome"], fiscal_years(raw, METRICS["netIncome"], year_end))
+        return raw, years, gaps
+
+    def test_change_of_year_end_is_bridged(self):
+        """Greif moved its year end from October to September, with eleven months in between."""
+        _, years, gaps = self.shown("0930", ("2022-11-01", "2023-10-31"), ("2023-11-01", "2024-10-31"),
+                                    ("2024-11-01", "2025-09-30"), ("2025-10-01", "2026-09-30"))
+        self.assertEqual([y.end[:4] for y in years], ["2023", "2024", "2026"])
+        self.assertEqual((gaps["2024-10-31"].start, gaps["2024-10-31"].end, gaps["2024-10-31"].whole_year), ("2024-11-01", "2025-09-30", False))
+
+    def test_unexplained_gap_is_not_bridged(self):
+        _, years, _ = self.shown("0930", ("2022-11-01", "2023-10-31"), ("2025-10-01", "2026-09-30"))
+        self.assertEqual(len(years), 1)
+
+    def test_newest_year_split_by_bankruptcy(self):
+        """Wolfspeed: the year ended June 2026 exists only in two parts."""
+        raw, years, gaps = self.shown("0629", ("2023-07-01", "2024-06-30"), ("2024-07-01", "2025-06-29"), ("2025-06-30", "2025-09-29"),
+                                      ("2025-10-01", "2026-06-28"), ("2025-09-30", "2026-06-28"), form="10-K")
+        self.assertEqual(years[-1].end, "2025-06-29")
+        self.assertTrue(gaps["2025-06-29"].whole_year)
+        notes, notice = build._gap_notes("Wolfspeed", years, gaps)
+        self.assertEqual(notes, [])
+        self.assertIn("June 30, 2025 to September 29, 2025 and September 30, 2025 to June 28, 2026", notice)
+        raw["facts"]["us-gaap"]["NetIncomeLoss"]["units"]["USD"].append(entry("2026-06-29", "2026-09-27", 1, "2026-11-01", "10-Q"))
+        self.assertEqual(quarters(raw, METRICS["netIncome"], years, gaps)[-1][0], "Q1 FY2027")
+
+    def test_part_year_does_not_replace_the_full_one(self):
+        """Medline also reports the 350 days up to its share sale."""
+        raw = facts(NetIncomeLoss=[entry("2025-01-01", "2025-12-16", 1, f"2026-0{m}-01") for m in (2, 3)]
+                    + [entry("2025-01-01", "2025-12-31", 2, "2026-02-01")])
+        self.assertEqual([y.end for y in fiscal_years(raw, METRICS["netIncome"], "1231")], ["2025-12-31"])
 
     def test_missing_year_end_is_inferred(self):
         self.assertEqual(len(self.years("2022-06-30", "2023-06-30", year_end=None)), 2)
@@ -202,6 +238,13 @@ class Quarters(unittest.TestCase):
 
     def test_not_derived_when_only_the_year_was_restated(self):
         self.assertIsNone(self.fourth(facts(NetIncomeLoss=self.rows(restated=80)))[1])
+
+    def test_quarters_on_a_new_calendar_do_not_repeat_labels(self):
+        """Ferguson's filings give the first quarter of 2025 both to the end of April and to the end of March."""
+        raw = facts(NetIncomeLoss=[entry("2024-08-01", "2025-07-31", 100, "2025-09-26"), entry("2025-02-01", "2025-04-30", 20, "2025-06-01", "10-Q"),
+                                   entry("2025-01-01", "2025-03-31", 21, "2026-05-01", "10-Q")])
+        found = quarters(raw, METRICS["netIncome"], fiscal_years(raw, METRICS["netIncome"], "0731"))
+        self.assertEqual([(label, end) for label, _, end, _ in found], [("Q3 FY2025", "2025-04-30")])
 
     def test_eps_is_never_derived(self):
         raw = facts(NetIncomeLoss=self.rows())
@@ -404,7 +447,9 @@ class Validation(unittest.TestCase):
             return validate.hold_reason(company, self.TODAY)
         self.assertIn("out of date", held(lambda a: a["periods"][4].update(end="2024-06-30")))
         self.assertIn("assets", held(lambda a: a["values"]["assets"].__setitem__(4, None)))
-        self.assertIn("too few", held(lambda a: a.update(periods=a["periods"][:1])))
+        self.assertIn("too few", held(lambda a: a.update(periods=[])))
+        self.good["_checks"]["shell"] = True
+        self.assertIn("shell", held(lambda a: None))
 
     def test_only_widespread_trouble_stops_the_build(self):
         ten = [{"ticker": c["ticker"], "status": "published"} for c in config.COMPANIES]
@@ -477,6 +522,47 @@ class RevenueTotals(unittest.TestCase):
             return company(facts(Revenues=[entry(*Y18, value, "2018-11-05")], **more)).partial_revenue(year)
         books = {"GrossProfit": [entry(*Y18, 20, "2018-11-05")], "CostOfRevenue": [entry(*Y18, 80, "2018-11-05")]}
         self.assertEqual((partial(100, **books), partial(3, **books), partial(3)), (False, True, False))
+
+
+class MissingRevenue(unittest.TestCase):
+    YEAR = Year("2025-01-01", "2025-12-31", 2025)
+
+    def found(self, tagged=None, **tags):
+        raw = facts(**{tag: [entry("2025-01-01", "2025-12-31", v, "2026-02-01")] for tag, v in tags.items()})
+        fact = repairs.proven_revenue(raw, tagged or {}, [self.YEAR]).get("2025-12-31")
+        return fact and (fact.value, fact.tag, fact.derived)
+
+    def test_unusual_tag_needs_proof(self):
+        """Moelis tags its revenue as InvestmentBankingRevenue. Trinity uses InvestmentIncomeNet for something else."""
+        self.assertEqual(self.found(InvestmentBankingRevenue=1517e6, OperatingIncomeLoss=274e6, OperatingExpenses=1243e6),
+                         (1517e6, "InvestmentBankingRevenue", None))
+        self.assertIsNone(self.found(InvestmentIncomeNet=144e6, OperatingExpenses=147e6))
+
+    def test_worked_out_from_the_rest_of_the_statement(self):
+        self.assertEqual(self.found(GrossProfit=95e6, CostOfGoodsAndServicesSold=46e6), (141e6, None, "gross profit plus cost of sales"))
+        self.assertIsNone(self.found(OperatingIncomeLoss=-50e6, CostsAndExpenses=50e6))      # no sales yet
+        self.assertIsNone(self.found(OperatingIncomeLoss=69e6, CostsAndExpenses=20e6, IncomeLossFromEquityMethodInvestments=88e6))
+
+    def test_year_dated_as_its_last_quarter(self):
+        """L3Harris, FY2025."""
+        for total, want in ((21865, 21865), (5648, None)):      # the second is a real fourth quarter
+            raw = facts(Revenues=[entry("2025-01-01", "2025-09-30", 16217, "2025-11-01", "10-Q"),
+                                  entry("2025-10-01", "2025-12-31", total, "2026-02-01")])
+            repairs.redate_totals(raw, METRICS["revenue"], [self.YEAR])
+            fact = company(raw).annual("revenue", self.YEAR)
+            self.assertEqual(fact and fact.value, want)
+
+    def test_hand_copied_figures(self):
+        raw = facts(NetIncomeLoss=[])
+        accession = next(iter(repairs.BY_HAND["MTH"]))
+        filings = [{"filings": {"recent": {"accessionNumber": [accession], "filingDate": ["2026-02-13"], "form": ["10-K"], "reportDate": ["2025-12-31"]}}}]
+        with mock.patch.dict(repairs.BY_HAND, {"MTH": {accession: repairs.BY_HAND["MTH"][accession]}}):
+            repairs.add_by_hand(raw, "MTH", filings)
+            fact = company(raw).annual("revenue", self.YEAR)
+            self.assertEqual((fact.value, fact.derived, fact.filing), (5857637000, repairs.COPIED, accession))
+            self.assertIsNone(repairs.out_of_date("MTH", filings))
+            filings[0]["filings"]["recent"]["reportDate"] = ["2026-12-31"]
+            self.assertIn("2026-12-31", repairs.out_of_date("MTH", filings))
 
 
 class Bank(unittest.TestCase):

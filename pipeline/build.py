@@ -8,8 +8,8 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
-from . import config, economy, symbols, universe, validate
-from .facts import Company, Fact, cover_shares, fiscal_years, merge, quarters, unbroken
+from . import config, economy, repairs, symbols, universe, validate
+from .facts import Company, Fact, Gap, Year, cover_shares, date, fiscal_years, follows, merge, published_years, quarters
 from .fetch import known_exchanges
 from .metrics import HELPERS, NET_INTEREST, kind_for_sic, metrics_for
 from .store import Store
@@ -27,7 +27,7 @@ def filing_url(cik: int, accession: str) -> str:
 def _point(fact: Fact | None) -> dict | None:
     if fact is None:
         return None
-    point = {"v": fact.value, "tag": fact.tag, "filing": fact.filing}
+    point = {"v": fact.value, **({"tag": fact.tag} if fact.tag else {}), "filing": fact.filing}
     if fact.derived:
         point["derived"] = fact.derived
     return point
@@ -91,6 +91,15 @@ def _all_filings(submissions: list[dict]) -> list[dict]:
     return sorted(found.values(), key=lambda f: f["filed"], reverse=True)
 
 
+def _shell_accounts(raw: dict, year: Year) -> bool:
+    """Whether the newest annual report is that of the blank-check shell the company merged with."""
+    gaap = raw["facts"].get("us-gaap", {})
+    latest = lambda *tags: max(((e["filed"], e["val"]) for tag in tags for e in gaap.get(tag, {}).get("units", {}).get("USD", [])
+                                if e["end"] == year.end and e["form"] in ("10-K", "10-K/A")), default=("", 0))[1]
+    trust = latest("AssetsHeldInTrustNoncurrent", "AssetsHeldInTrustCurrent", "AssetsHeldInTrust")
+    return trust > 0.5 * latest("Assets", "LiabilitiesAndStockholdersEquity") > 0
+
+
 def _kind(sic: str | None, raw: dict, year_end: str | None) -> str:
     gaap = raw["facts"].get("us-gaap", {})
     # Crypto miners share a code with lenders and tag what they pay suppliers up front as "Deposits".
@@ -132,18 +141,50 @@ def _absent(filings: list[dict], raw: dict, years: list, quarter_ends: list[str]
             and f["url"].split("/")[-1].removesuffix("-index.htm") not in present][:4]
 
 
+def _opening_equity(company: Company, every_year: list[Year], position: int) -> float | None:
+    before = every_year[position - 1] if position else None
+    if before and follows(before, every_year[position]):
+        fact = company.annual("equity", before)
+    else:
+        fact = company.value("equity", None, (date(every_year[position].start) - dt.timedelta(days=1)).isoformat()) if before else None
+    return fact.value if fact else None
+
+
+def _gap_notes(name: str, years: list[Year], gaps: dict[str, Gap]) -> tuple[list[str], str | None]:
+    """What to tell the reader about gaps between years, and about one after the newest year."""
+    day = lambda text: f"{date(text):%B} {date(text).day}, {date(text).year}"
+    notes, notice = [], None
+    for year in years:
+        if not (gap := gaps.get(year.end)):
+            continue
+        parts = " and ".join(f"{day(a)} to {day(b)}" for a, b in gap.parts)
+        if gap.whole_year:
+            text = (f"{name} reported {parts} separately, usually because of a merger or bankruptcy. The two sides are not on the "
+                    "same accounting basis, so they are not added up here.")
+        else:
+            text = f"{name} changed its year end, so {day(gap.start)} to {day(gap.end)} belongs to no full fiscal year and is not shown."
+        if year is years[-1]:
+            notice = f"The newest full fiscal year is FY{year.label}. {text} The filings below have those figures."
+        else:
+            notes.append(text)
+    return notes, notice
+
+
 def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], cover: str | None = None) -> dict:
     submissions = registrants[0]
     raw = merge(fact_files)
+    repairs.add_by_hand(raw, entry["ticker"], registrants)
     kind = _kind(submissions.get("sic"), raw, submissions.get("fiscalYearEnd"))
     metrics = metrics_for(kind)
     by_id = {m.id: m for m in metrics}
+    found_years = fiscal_years(raw, by_id["netIncome"], submissions.get("fiscalYearEnd"))
+    if kind in ("general", "insurer"):
+        repairs.redate_totals(raw, by_id["revenue"], found_years)
     company = Company(raw, metrics + HELPERS, config.TAG_OVERRIDES.get(entry["ticker"]),
                       frozenset(config.OMIT.get(entry["ticker"], ())))
-    found_years = fiscal_years(raw, by_id["netIncome"], submissions.get("fiscalYearEnd"))
-    every_year = unbroken(found_years)
+    every_year, gaps = published_years(raw, by_id["netIncome"], found_years)
     years = every_year[-config.ANNUAL_YEARS:]
-    all_quarters = quarters(raw, by_id["netIncome"], every_year)[-config.QUARTERS:]
+    all_quarters = quarters(raw, by_id["netIncome"], every_year, gaps)[-config.QUARTERS:]
 
     annual = {m.id: [_point(company.annual(m.id, y)) for y in years] for m in metrics}
     for i, year in enumerate(years):
@@ -157,6 +198,11 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
         rents = [(company.annual("_rent", y), company.annual("assets", y)) for y in years]
         annual["revenue"] = [_point(rent) if rent and assets and rent.value > 0.05 * assets.value else None
                              for rent, assets in rents]
+
+    if kind in ("general", "insurer") and not all(annual["revenue"]) and entry["ticker"] not in config.OMIT:
+        tagged = {(y.start, y.end): p["v"] for y, p in zip(years, annual["revenue"]) if p and p["v"]}
+        proven = repairs.proven_revenue(raw, tagged, years)
+        annual["revenue"] = [p or _point(proven.get(y.end)) for y, p in zip(years, annual["revenue"])]
 
     if kind == "bank" and any(annual["netInterestIncome"]) and any(annual["noninterestIncome"]):
         annual["revenue"] = [_bank_revenue(*parts) for parts in zip(
@@ -175,11 +221,11 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
     returns = []
     for i, year in enumerate(years):
         position = every_year.index(year)
-        before = company.annual("equity", every_year[position - 1]) if position else None
+        before = _opening_equity(company, every_year, position)
         now, income = annual["equity"][i], annual["netIncome"][i]
-        average = (now["v"] + before.value) / 2 if now and before else None
+        average = (now["v"] + before) / 2 if now and before else None
         # With negative equity (heavy buybacks) the ratio is meaningless.
-        usable = average and now["v"] > 0 and before.value > 0 and income
+        usable = average and now["v"] > 0 and before > 0 and income
         returns.append(_calculated(round(income["v"] / average * 100, 2), "net income / average equity")
                        if usable else None)
     annual["returnOnEquity"] = returns
@@ -214,8 +260,12 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
                    "operatingMargin": {"label": "Operating margin", "unit": "percent"},
                    "returnOnEquity": {"label": "Return on equity", "unit": "percent"}})
     covers = cover_shares(raw)
+    name = entry.get("name") or universe.display_name(entry["filed_name"], entry["ticker"])
+    gap_notes, notice = _gap_notes(name, years, gaps)
+    after_gap = [i > 0 and not follows(years[i - 1], y) for i, y in enumerate(years)]
     amount = lambda metric, year: getattr(company.annual(metric, year), "value", None)
     checks = {
+        "shell": kind == "general" and 0 < len(years) <= 3 and not any(annual["revenue"]) and _shell_accounts(raw, years[-1]),
         "coverShares": [_shares_on_cover(company, y, covers) for y in years],
         "commonDividends": [amount("_commonDividends", y) for y in years],
         "allDividends": [amount("_allDividends", y) for y in years],
@@ -227,18 +277,19 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
     }
     return {
         "ticker": entry["ticker"], "also": entry["also"], "registrant": submissions["name"], "cik": cik, "kind": kind,
-        "name": entry.get("name") or universe.display_name(entry["filed_name"], entry["ticker"]),
+        "name": name, **({"notice": notice} if notice else {}),
         "sector": entry.get("sector") or universe.sector(submissions.get("sic"), raw),
         "industry": submissions.get("sicDescription") or "",
         "exchange": entry["exchange"], "fiscalYearEnd": submissions.get("fiscalYearEnd"),
         "chart": {"tradingview": symbols.tradingview(entry["ticker"], entry["exchange"], cover)},
         "metrics": {k: labels[k] for k in annual},
-        "annual": {"periods": [{"label": f"FY{y.label}", "start": y.start, "end": y.end} for y in years],
+        "annual": {"periods": [{"label": f"FY{y.label}", "start": y.start, "end": y.end, **({"afterGap": True} if gap else {})}
+                               for y, gap in zip(years, after_gap)],
                    "values": annual},
         "quarterly": {"periods": [{"label": l, "start": s, "end": e} for l, s, e, _ in all_quarters],
                       "values": quarterly},
         "splits": [{"ratio": s.ratio, "after": s.after, "by": s.by} for s in company.splits],
-        "notes": list(config.NOTES.get(entry["ticker"], [])), "restated": restated, "absent": absent,
+        "notes": [*config.NOTES.get(entry["ticker"], []), *gap_notes], "restated": restated, "absent": absent,
         "sources": {accn: {"form": form, "filed": filed, "url": filing_url(owner[accn], accn)}
                     for accn, (form, filed) in sorted(details.items())},
         "filings": [f for f in filings if f["form"] in REPORT_FORMS][:8],
@@ -292,7 +343,8 @@ def process(entry: dict) -> dict:
                 return {**result, "status": "held", "reason": reason}
             validate.blank_doubtful(company)
             errors, warnings = validate.check_company(company, today)
-            result["warnings"] = errors + warnings
+            reminder = repairs.out_of_date(entry["ticker"], registrants)
+            result["warnings"] = [*([reminder] if reminder else []), *errors, *warnings]
         public = _compact({k: v for k, v in company.items() if not k.startswith("_")})
         return {**result, "status": "published", "json": public, "summary": _summary(company), "kind": company["kind"]}
     except Exception as error:      # noqa: BLE001  an odd filing must not stop the other companies

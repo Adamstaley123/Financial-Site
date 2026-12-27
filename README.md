@@ -26,6 +26,7 @@ python3 -m http.server 8137 --directory dist
 | `pipeline/build.py` | Build every company in parallel and write one JSON file each |
 | `pipeline/metrics.py` | Which XBRL tags mean which line item |
 | `pipeline/facts.py` | One value per period: latest filing, splits, fiscal years, fourth quarters |
+| `pipeline/repairs.py`, `from_filings.json` | Fills holes in SEC's data feed, including figures copied by hand from filings |
 | `pipeline/economy.py` | Yields, debt and inflation |
 | `pipeline/validate.py` | Checks that must pass before a build is published |
 | `site/` | The pages. `assets/price-chart.js` is the only file that knows about TradingView |
@@ -51,6 +52,11 @@ To give a company the stricter treatment, add it to `COMPANIES`, compare its fig
 them in `tests/ten_k_figures.json`. If a well-known company has little or no history, it has probably changed
 registrant: put its old CIK in `former_ciks`.
 
+SEC's feed leaves out some companies' figures altogether, mostly where one 10-K covers two registrants or the total has a
+private tag. `pipeline/from_filings.json` holds those, copied by hand from the income statement, balance sheet and cash
+flow statement, by filing number, tag and period. **It needs a new entry each time one of these companies files a 10-K.**
+`cache/report.txt` has a line starting "copy the figures" when one is due.
+
 SEC calls NYSE American "NYSE", but TradingView files those stocks under AMEX. The 10-K cover page
 usually says which, so `fetch-sec` reads it once per company. Copy `cache/sec/exchanges.json` to
 `pipeline/exchanges.json` now and then so nightly runs only look up new ones. Some companies get their own cover page
@@ -69,7 +75,12 @@ wrong, so the page has a button to try the other exchange.
 - Dividends per share are compared with dividends paid, which catches one quarter's dividend given as the year's.
 - Mortgage REITs and lenders without deposits show net interest income. Few report a single revenue figure.
 - A bank's revenue is net interest income plus noninterest income. The revenue tag is used only if it agrees.
-- Years before a gap or a change of year end are dropped.
+- Years before a gap or a change of year end are dropped if at least three remain after it. Otherwise they stay, provided
+  the company reported the time between in shorter periods, and the page says what is missing. A year that a merger or
+  bankruptcy split in two is never added up, because the two sides are on different accounting bases.
+- Where the feed has no revenue, an unusual tag is accepted only if income plus costs equals it. Failing that, revenue
+  is worked out from gross profit plus cost of sales, or operating income plus total costs. The page says so.
+- A company whose newest 10-K is that of the blank-check shell it merged with is held back until it files its own.
 - Fourth-quarter EPS is never derived, because quarterly EPS does not add up to the annual figure.
 - A figure we are unsure of is left blank, not estimated.
 - Some 10-Ks never reach SEC's data feed. The company stays, with a notice naming the missing report.

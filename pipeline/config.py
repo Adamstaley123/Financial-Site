@@ -14,7 +14,7 @@ LISTED_ON = {"Nasdaq", "NYSE", "CBOE", "TXSE"}
 # A full build with fewer companies, or more than this share held back, is not published.
 MIN_COMPANIES = 3000
 MAX_HELD_SHARE = 0.05
-FIRST_YEARS = 2      # fewest fiscal years worth showing
+FIRST_YEARS = 1      # fewest full fiscal years worth showing
 
 # Every other company is found by universe.py. These ten had their figures checked by hand
 # against their 10-Ks, so any doubt about one of them stops the whole build.
@@ -45,6 +45,12 @@ TAG_OVERRIDES: dict[str, dict[str, tuple[tuple[str, ...], ...]]] = {
     "JNJ": {"research": (("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",),)},
     # Exxon tags R&D rounded to the nearest $100 million, unlike the figure in its 10-K.
     "XOM": {"research": ()},
+    # Kayne Anderson BDC puts its net expenses in the tag for operating income.
+    "KBDC": {"operatingIncome": ()},
+    # Its income statement calls this line "Total net revenue".
+    "BXMT": {"revenue": (("NoninterestIncome",),)},
+    # Its income statement calls this line "Total non-interest income".
+    "BANR": {"noninterestIncome": (("OperatingIncomeLoss",),)},
 }
 
 # Values left blank because the filing used the tag for something else: (metric id, period end).
@@ -68,6 +74,8 @@ NOTES = {
               "large in 2026: $99 billion in the second quarter alone. Operating income leaves them out."],
     "JPM": ["For a bank, revenue is net of the interest it pays. Operating income and free cash flow "
             "do not apply."],
+    "MTH": ["Revenue is Meritage's homebuilding and financial services revenue added together, because its income "
+            "statement gives no single total. Quarterly revenue is blank for the same reason."],
     "NEE": ["NextEra reports its capital spending under its own tags rather than a standard one, "
             "so capital expenditure and free cash flow are blank here."],
     "XOM": ["Revenue is Exxon's \"total revenues and other income\". FY2016 is blank because it was "

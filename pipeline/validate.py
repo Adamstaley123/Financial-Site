@@ -31,8 +31,11 @@ def hold_reason(company: dict, today: dt.date) -> str | None:
     periods, values = company["annual"]["periods"], company["annual"]["values"]
     if len(periods) < config.FIRST_YEARS:
         return f"too few fiscal years: {len(periods)}"
+    if company["_checks"].get("shell"):
+        return "newest 10-K is from the shell it merged with"
     # Older figures are still worth showing if SEC's feed merely lacks the latest 10-K. The page says so.
-    awaited = any(f["form"] == "10-K" for f in company["absent"])
+    # The same goes for a newest year that was reported in parts.
+    awaited = "notice" in company or any(f["form"] == "10-K" for f in company["absent"])
     if _age(periods[-1]["end"], today) > (850 if awaited else 480):
         return f"figures out of date: newest fiscal year ended {periods[-1]['end']}"
     if len({p["label"] for p in periods}) != len(periods):
@@ -158,7 +161,9 @@ def blank_doubtful(company: dict) -> None:
                 shares = None
         dividend = values["dividendPerShare"][i]
         around = [p["v"] for p in values["dividendPerShare"][max(i - 1, 0):i + 2] if p and p is not dividend]
-        if dividend and shares and _dividend_doubtful(dividend["v"], shares["v"], checks["commonDividends"][i],
+        if dividend and dividend["v"] > 0 and not shares and checks["allDividends"][i] == 0:
+            blank(i, "dividendPerShare")      # nothing was paid, and we cannot tell what else it might be
+        elif dividend and shares and _dividend_doubtful(dividend["v"], shares["v"], checks["commonDividends"][i],
                                                       checks["allDividends"][i], around):
             blank(i, "dividendPerShare")
             removed.setdefault("Dividends per share", []).append(period["label"])

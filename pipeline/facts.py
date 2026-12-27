@@ -16,7 +16,7 @@ from .metrics import Metric
 FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A", "10-Q", "10-Q/A"}
 ANNUAL_FORMS = {"10-K", "10-K/A"}
 QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
-ANNUAL_DAYS = range(350, 381)     # 52 or 53 weeks
+ANNUAL_DAYS = range(350, 381)     # 52 or 53 weeks, or the first year after a January merger
 QUARTER_DAYS = range(80, 101)
 # Small companies do reverse splits of almost any size, such as 1-for-12 or 1-for-35.
 SPLIT_RATIOS = (1.25, 1.5, *range(2, 41), 45, 50, 60, 70, 75, 80, 90, 100, 125, 150, 200, 250, 300, 375, 400, 500, 600, 750)
@@ -50,7 +50,7 @@ def date(text: str) -> dt.date:
 
 def rows(raw: dict, tag: str, unit: str) -> list[Fact]:
     entries = raw["facts"].get("us-gaap", {}).get(tag, {}).get("units", {}).get(unit, [])
-    return [Fact(e.get("start"), e["end"], e["val"], tag, e["accn"], e["form"], e["filed"], e.get("fy"))
+    return [Fact(e.get("start"), e["end"], e["val"], tag, e["accn"], e["form"], e["filed"], e.get("fy"), e.get("how"))
             for e in entries if e["form"] in FORMS and e["val"] is not None]
 
 
@@ -263,8 +263,17 @@ def fiscal_years(raw: dict, net_income: Metric, year_end: str | None) -> list[Ye
     annual = [f for tag in net_income.tags for f in rows(raw, tag, "USD")
               if f.form in ANNUAL_FORMS and f.start and f.days in ANNUAL_DAYS]
     declared = [f for f in annual if year_end and _near_year_end(f.end, year_end)]
-    if not declared and (usual := _usual_year_end(annual)):     # none declared, or only just changed
-        declared = [f for f in annual if _near_year_end(f.end, usual)]
+    # Where the current run of such years starts. Red Cat ended its years in December, then April, then December.
+    first = "9999"
+    for start, end in sorted({f.period for f in declared}, reverse=True, key=lambda p: p[1]):
+        if first != "9999" and (date(first) - date(end)).days > 30:
+            break
+        first = min(first, start)
+    earlier = [f for f in annual if f.end < first and f.form == "10-K" and f not in declared]
+    newest = max((f.end for f in earlier), default="")
+    # From the last few years only: a company may have changed its year end more than once.
+    if usual := _usual_year_end([f for f in earlier if (date(newest) - date(f.end)).days < 800]):     # none declared, or changed
+        declared += [f for f in earlier if _near_year_end(f.end, usual)]
     annual = declared
     for fact in annual:
         spans[fact.end][fact.start] += 1
@@ -282,24 +291,85 @@ def fiscal_years(raw: dict, net_income: Metric, year_end: str | None) -> list[Ye
     offset = offsets.most_common(1)[0][0] if offsets else 0
     if offset not in (-1, 0):
         offset = 0
-    # Filers sometimes date the same year end a day or two apart. Keep the date used most.
+    # Filers sometimes date the same year end a day or two apart. Keep the date used most, unless it
+    # makes a short year: Medline also reports the 350 days up to its share sale.
+    def weight(end: str) -> tuple[bool, int]:
+        start = spans[end].most_common(1)[0][0]
+        return (date(end) - date(start)).days >= 355, sum(spans[end].values())
+
     ends: list[str] = []
     for end in sorted(spans):
         if ends and (date(end) - date(ends[-1])).days < 20:
-            if sum(spans[end].values()) > sum(spans[ends[-1]].values()):
+            if weight(end) > weight(ends[-1]):
                 ends[-1] = end
         else:
             ends.append(end)
     return [Year(spans[end].most_common(1)[0][0], end, base(end) + offset) for end in ends]
 
 
-def unbroken(years: list[Year]) -> list[Year]:
-    """The years since the last gap, such as a change of year end or a year that was never tagged."""
-    start = 0
-    for i in range(1, len(years)):
-        if not 350 <= (date(years[i].end) - date(years[i - 1].end)).days <= 380:
-            start = i
-    return years[start:]
+def follows(before: Year, after: Year) -> bool:
+    return 350 <= (date(after.end) - date(before.end)).days <= 380
+
+
+@dataclass(frozen=True)
+class Gap:
+    """A stretch between fiscal years that the company reported in shorter periods."""
+    parts: tuple[tuple[str, str], ...]
+
+    @property
+    def start(self) -> str:
+        return self.parts[0][0]
+
+    @property
+    def end(self) -> str:
+        return self.parts[-1][1]
+
+    @property
+    def whole_year(self) -> bool:
+        """A year split in two by a merger or bankruptcy, rather than a change of year end."""
+        return (date(self.end) - date(self.start)).days >= 350
+
+
+def _short_periods(raw: dict, net_income: Metric) -> set[tuple[str, str]]:
+    return {f.period for tag in net_income.tags for f in rows(raw, tag, "USD")
+            if f.form not in QUARTERLY_FORMS and f.start and f.days < ANNUAL_DAYS.start}
+
+
+def _chain(periods: set[tuple[str, str]], after: str, until: str | None = None) -> tuple | None:
+    """At most three periods that run on from one another, up to `until` or as far as they go."""
+    best = None
+    routes = [((), after)]
+    for _ in range(3):
+        # Filings can give one start a day or two apart. The true one is the day after.
+        off = lambda p, end: abs((date(p[0]) - date(end)).days - 1)
+        routes = [((*parts, p), p[1]) for parts, end in routes for p in sorted(periods, key=lambda p: (off(p, end), p))
+                  if off(p, end) <= 2 and p[1] > end]
+        for parts, end in routes:
+            if until and abs((date(until) - date(end)).days) <= 3:
+                return parts
+            if not until and (best is None or end > best[-1][1]):
+                best = parts
+    return best
+
+
+def published_years(raw: dict, net_income: Metric, years: list[Year], enough: int = 3) -> tuple[list[Year], dict[str, Gap]]:
+    """The years to show, and the gaps between them by the end of the year before each.
+
+    Years before a gap are dropped, unless too few are left. Then they stay if the company reported
+    the time between in shorter periods, so that the page can say what is missing.
+    """
+    start, gaps, short = len(years) - 1, {}, _short_periods(raw, net_income)
+    while start > 0:
+        before, after = years[start - 1], years[start]
+        if not follows(before, after):
+            parts = _chain(short, before.end, after.start) if len(years) - start < enough else None
+            if not parts or len({y.label for y in years[start - 1:]}) < len(years) - start + 1:
+                break
+            gaps[before.end] = Gap(parts)
+        start -= 1
+    if years and (parts := _chain(short, years[-1].end)):
+        gaps[years[-1].end] = Gap(parts)
+    return years[max(start, 0):], gaps
 
 
 # --- values per period ----------------------------------------------------------------
@@ -429,7 +499,7 @@ class Company:
         return problems
 
 
-def quarters(raw: dict, net_income: Metric, years: list[Year]) -> list[tuple[str, str, str, str]]:
+def quarters(raw: dict, net_income: Metric, years: list[Year], gaps: dict[str, Gap] | None = None) -> list[tuple[str, str, str, str]]:
     """(label, start, end, fiscal year start) for each quarter, oldest first."""
     if not years:
         return []
@@ -449,13 +519,28 @@ def quarters(raw: dict, net_income: Metric, years: list[Year]) -> list[tuple[str
                 found[year.end] = (date(end) + dt.timedelta(days=1)).isoformat()
     starts = [(y.start, y.label) for y in years]
     starts.append(((date(years[-1].end) + dt.timedelta(days=1)).isoformat(), years[-1].label + 1))
-    result = []
+    for year in years:
+        if gap := (gaps or {}).get(year.end):
+            starts = [s for s in starts if not gap.start <= s[0] <= gap.end]
+            starts.append((gap.start, year.label + 1 if gap.whole_year else None))
+            if year is years[-1]:
+                begins = date(gap.end) + dt.timedelta(days=1)
+                offset = year.label - (date(year.end) - dt.timedelta(days=10)).year
+                starts.append((begins.isoformat(), (begins + dt.timedelta(days=354)).year + offset))
+    starts.sort(key=lambda s: s[0])
+    result: dict[str, tuple[int, tuple]] = {}
     for end in sorted(found):
         inside = [(s, label) for s, label in starts if s <= end]
         if not inside:
             continue
         year_start, label = inside[-1]
-        number = round((date(end) - date(year_start)).days / 91.3)
+        if label is None:
+            continue      # between two fiscal years
+        days = (date(end) - date(year_start)).days
+        number = round(days / 91.3)
         if 1 <= number <= 4:
-            result.append((f"Q{number} FY{label}", found[end], end, year_start))
-    return result
+            # After a change of year end, filings also give old quarters on the new calendar. Keep those that fit the year.
+            label, off = f"Q{number} FY{label}", abs(days - number * 91.3)
+            if label not in result or off < result[label][0]:
+                result[label] = off, (label, found[end], end, year_start)
+    return sorted((quarter for _, quarter in result.values()), key=lambda q: q[2])
