@@ -63,12 +63,25 @@ OMIT = {
     "ATLC": {("revenue", f"{year}-12-31") for year in (2017, 2018)},
 }
 
+# Lenders in part: SEC's data leaves out some of the borrowings of their finance arms, so debt would be too low.
+PARTIAL_DEBT = {"CAT", "DE"}
+
+# Tags a company uses for something that is not a line of its own on the balance sheet.
+NOT_ON_SHEET = {
+    # Part of cash and cash equivalents, so counting it would deduct $2.0 billion twice.
+    "LYB": ("MarketableSecuritiesCurrent",),
+}
+
 # Shown on the company page: what a reader needs to know before comparing these figures.
 NOTES = {
     "BRK-B": ["Berkshire reports earnings per share and cash by share class or business. SEC's bulk data "
               "leaves such split figures out, so they are blank here. The 10-K has them.",
               "Net income includes unrealised gains and losses on Berkshire's shareholdings, which swing widely."],
-    "CAT": ["Capital expenditure leaves out equipment Caterpillar buys to lease to customers "
+    "AAPL": ["Net debt counts only cash and securities listed as current. Apple also holds long-term securities "
+             "($80 billion at the end of FY2026), so its net debt would be negative if they were counted."],
+    "CAT": ["Debt and return on invested capital are blank because SEC's data leaves out part of what "
+            "Caterpillar's finance arm has borrowed.",
+            "Capital expenditure leaves out equipment Caterpillar buys to lease to customers "
             "($1.5 billion in FY2025), so free cash flow is higher than if it were counted."],
     "GOOGL": ["Net income includes gains and losses on Alphabet's stakes in other companies. They were unusually "
               "large in 2026: $99 billion in the second quarter alone. Operating income leaves them out."],
@@ -78,6 +91,8 @@ NOTES = {
             "statement gives no single total. Quarterly revenue is blank for the same reason."],
     "NEE": ["NextEra reports its capital spending under its own tags rather than a standard one, "
             "so capital expenditure and free cash flow are blank here."],
+    "NVDA": ["SEC's data leaves out Nvidia's marketable securities from FY2026 on. The year-end figure ($52.0 billion) was copied "
+             "by hand from the 10-K to work out net debt and return on capital. Quarters since then are blank."],
     "XOM": ["Revenue is Exxon's \"total revenues and other income\". FY2016 is blank because it was "
             "only reported without the other income."],
 }

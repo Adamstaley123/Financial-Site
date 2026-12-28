@@ -1,6 +1,7 @@
 """python3 -m pipeline [fetch-sec | fetch-economy | build]   (no argument runs all three)"""
 from __future__ import annotations
 
+import json
 import sys
 
 from . import config
@@ -14,6 +15,8 @@ def build_and_validate() -> None:
     result = build()
     summary = report(result["companies"])
     (config.CACHE / "report.txt").write_text(summary)
+    kept = [{k: r.get(k) for k in ("ticker", "name", "status", "reason", "warnings")} for r in result["companies"]]
+    (config.CACHE / "results.json").write_text(json.dumps(kept))      # for issues.py
     print(summary.split("\n\n")[0])
     errors, warnings = validate(result)
     for warning in warnings:

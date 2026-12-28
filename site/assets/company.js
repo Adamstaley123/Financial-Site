@@ -18,9 +18,19 @@ const HOW = {
   'net income / revenue': 'Calculated: net income divided by revenue.',
   'operating income / revenue': 'Calculated: operating income divided by revenue.',
   'net income / average equity': "Calculated: net income divided by the average of opening and closing shareholders' equity.",
+  'debt added up': 'Calculated: the lines of the balance sheet for borrowings, added up. Leases are counted only where the company includes them in its debt.',
+  'no debt': 'The filing shows no borrowings and next to no interest.',
+  'debt minus cash': 'Calculated: total debt, less cash and the securities listed as current assets. Below zero, the company has more cash than debt.',
+  'equity plus net debt': 'Calculated: everything owners and lenders have put in, less cash.',
+  'profit / interest': 'Calculated: how many times over the year\u2019s operating profit would pay its interest.',
+  'return on capital': 'Calculated: operating profit after tax, divided by the average of opening and closing invested capital.',
+  'return on capital, four quarters': 'Calculated: operating profit after tax over the four quarters up to this date, divided by the average of invested capital then and a year earlier.',
 };
 
 const source = h('div', { className: 'source', popover: 'auto', role: 'dialog', 'aria-label': 'Where this number comes from' });
+
+// "LongTermDebtNoncurrent" reads better as "Long term debt noncurrent". Other names are already words.
+const words = (name) => (name.includes(' ') ? name : name.replace(/(?<=[a-z])(?=[A-Z])/g, ' ').replace(/ [A-Z](?=[a-z])/g, (s) => s.toLowerCase()));
 
 function explain(button, company, metric, period, point) {
   const filing = company.sources[point.filing];
@@ -28,6 +38,8 @@ function explain(button, company, metric, period, point) {
     h('strong', {}, show(point.v, metric.unit, true)),
     `${metric.label}, ${period.label}`,
     ...(point.derived ? [h('p', {}, HOW[point.derived] ?? point.derived)] : []),
+    ...(point.parts ? [h('dl', { className: 'parts' }, point.parts.map(([name, value, unit = 'USD']) =>
+      h('div', {}, h('dt', {}, words(name)), h('dd', {}, show(value, unit)))))] : []),
     ...(filing ? [h('p', {}, 'From the ', h('a', { href: filing.url }, `${filing.form} filed ${day(filing.filed)}`), '.')] : []),
     ...(point.tag ? [h('p', {}, 'Tagged in the filing as ', h('code', {}, point.tag), '.')] : []));
   source.showPopover();
@@ -81,6 +93,39 @@ function explorer(company) {
       h('div', { className: 'toggle', role: 'group', 'aria-label': 'Period' }, buttons)),
     chart, table,
     h('p', { className: 'sub' }, `A dash means the company does not report the item, or SEC's data does not include it.`));
+}
+
+function returns(company) {
+  const { periods, values } = company.annual;
+  if (!values.totalDebt?.some(Boolean) && !values.returnOnCapital?.some(Boolean)) return '';
+  const year = periods.at(-1), now = (id) => values[id]?.at(-1)?.v;
+  const row = (label, value, note = '') => h('div', {}, h('dt', {}, label), h('dd', { className: 'value' }, value), h('dd', { className: 'note' }, note));
+  const roic = now('returnOnCapital'), net = now('netDebt'), debt = now('totalDebt'), cover = now('interestCover'), kept = company.reinvested;
+  const past = values.returnOnCapital.slice(0, -1).flatMap((p) => (p ? [p.v] : []));
+  const span = kept && `${kept.from} to ${kept.to}`;
+  const capital = [
+    roic != null ? row('Return on invested capital', percent(roic), past.length > 1 ? `Between ${percent(Math.min(...past))} and ${percent(Math.max(...past))} in the ${past.length} earlier years shown` : '')
+      : row('Return on invested capital', NONE, now('investedCapital') != null && now('operatingIncome') != null && periods.length > 1
+        ? 'Little or no capital is left once cash is taken off, so a return on it would mean nothing' : 'SEC\u2019s data lacks a figure this needs'),
+    ...(kept ? [
+      ...(kept.share != null ? [kept.added > 0 ? row('Profit put back into the business', percent(kept.share, 0),
+        `${span}: ${money(kept.added)} added to capital, ${kept.share > 100 ? 'more than the' : 'out of'} ${money(kept.profit)} earned after tax`)
+        : row('Profit put back into the business', 'None', `${span}: capital shrank by ${money(-kept.added)}, while ${money(kept.profit)} was earned after tax`)] : []),
+      row('Return on the added capital', kept.returnOnAdded != null ? percent(kept.returnOnAdded, 0) : NONE,
+        kept.returnOnAdded != null ? `Yearly profit went ${kept.moreProfit < 0 ? 'down' : 'up'} ${money(Math.abs(kept.moreProfit))} on that added capital`
+          : `Too little capital was added from ${span} to say`),
+    ] : []),
+  ];
+  const owed = [
+    row('Total debt', debt != null ? money(debt) : NONE, debt === 0 ? 'No borrowings reported' : ''),
+    row(net < 0 ? 'Net cash' : 'Net debt', net != null ? money(Math.abs(net)) : NONE, net < 0 ? 'More cash than debt' : net != null ? 'Debt less cash and short-term securities' : ''),
+    row('Interest cover', cover != null ? show(cover, 'times') : NONE, cover != null ? 'Operating profit divided by interest' : debt === 0 ? 'No debt to cover' : 'The company does not report interest on its own'),
+  ];
+  return h('section', { 'aria-labelledby': 'returns' }, h('h2', { id: 'returns' }, 'Return on capital and debt'),
+    h('p', { className: 'sub' }, `${year.label}. Calculated by this site from the filings. Capital is what owners and lenders have put in, less cash.`),
+    h('div', { className: 'pair' }, h('dl', { className: 'figures' }, capital), h('dl', { className: 'figures' }, owed)),
+    h('p', { className: 'sub' }, 'Buying another company adds to capital at once and to profit later, so a big purchase lowers these returns for a while. '
+      + 'Buying back shares does not change them.'));
 }
 
 function notes(company) {
@@ -140,7 +185,7 @@ page(async () => {
         h('p', { className: 'sub' }, 'Delayed prices, supplied by TradingView.'), chart),
       h('section', { 'aria-labelledby': 'latest' }, h('h2', { id: 'latest' }, year.label), h('p', { className: 'sub' }, `Year ended ${day(year.end)}`),
         h('dl', { className: 'figures' }, ['revenue', 'netIncome', 'epsDiluted', 'netMargin', 'freeCashFlow', 'deposits', 'returnOnEquity'].map(fact)))),
-    explorer(company), notes(company),
+    returns(company), explorer(company), notes(company),
     h('div', { className: 'pair' }, filings('Annual and quarterly reports', 'reports', company.filings),
       filings('Announcements and proxy statements', 'notices', company.notices)),
     source);

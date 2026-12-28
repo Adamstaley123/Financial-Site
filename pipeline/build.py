@@ -8,7 +8,7 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
-from . import config, economy, repairs, symbols, universe, validate
+from . import capital, config, economy, repairs, symbols, universe, validate
 from .facts import Company, Fact, Gap, Year, cover_shares, date, fiscal_years, follows, merge, published_years, quarters
 from .fetch import known_exchanges
 from .metrics import HELPERS, NET_INTEREST, kind_for_sic, metrics_for
@@ -184,7 +184,8 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
                       frozenset(config.OMIT.get(entry["ticker"], ())))
     every_year, gaps = published_years(raw, by_id["netIncome"], found_years)
     years = every_year[-config.ANNUAL_YEARS:]
-    all_quarters = quarters(raw, by_id["netIncome"], every_year, gaps)[-config.QUARTERS:]
+    more_quarters = quarters(raw, by_id["netIncome"], every_year, gaps)[-config.QUARTERS - 4:]      # four extra, for sums over a year
+    all_quarters = more_quarters[-config.QUARTERS:]
 
     annual = {m.id: [_point(company.annual(m.id, y)) for y in years] for m in metrics}
     for i, year in enumerate(years):
@@ -236,6 +237,22 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
         quarterly["revenue"] = [_bank_revenue(*parts) for parts in zip(
             quarterly["revenue"], quarterly["netInterestIncome"], quarterly["noninterestIncome"])]
 
+    reinvested = None
+    books = capital.Books(raw, config.NOT_ON_SHEET.get(entry["ticker"], ())) if kind == "general" and years and entry["ticker"] not in config.PARTIAL_DEBT \
+        and not capital.is_financial(submissions.get("sic")) else None
+    if books and not books.insures(submissions.get("sic")):
+        by_end = lambda metric: {y.end: p["v"] for y, p in zip(years, annual[metric]) if p}
+        rows, reinvested = capital.measure(books, every_year, len(years), by_end("operatingIncome"), by_end("netIncome"), follows)
+        annual.update(rows)
+        if any(annual["operatingIncome"][-3:]):
+            def tax_rate(end: str) -> float:
+                year = next((y for y in years if y.start <= end <= y.end), years[-1])
+                return books.tax_rate(year.start, year.end, by_end("netIncome").get(year.end))
+            earned = [getattr(company.quarter("operatingIncome", start, end, fy), "value", None) for _, start, end, fy in more_quarters]
+        else:
+            tax_rate, earned = None, [None] * len(more_quarters)
+        quarterly.update(capital.measure_quarters(books, more_quarters, len(all_quarters), earned, tax_rate))
+
     cik = entry["cik"]
     filings = _all_filings(registrants)
     absent = _absent(filings, raw, every_year, [end for _, _, end, _ in all_quarters])
@@ -258,7 +275,8 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
     labels.update({"freeCashFlow": {"label": "Free cash flow", "unit": "USD"},
                    "netMargin": {"label": "Net margin", "unit": "percent"},
                    "operatingMargin": {"label": "Operating margin", "unit": "percent"},
-                   "returnOnEquity": {"label": "Return on equity", "unit": "percent"}})
+                   "returnOnEquity": {"label": "Return on equity", "unit": "percent"},
+                   **{k: {"label": label, "unit": unit} for k, (label, unit) in capital.LABELS.items()}})
     covers = cover_shares(raw)
     name = entry.get("name") or universe.display_name(entry["filed_name"], entry["ticker"])
     gap_notes, notice = _gap_notes(name, years, gaps)
@@ -288,6 +306,7 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
                    "values": annual},
         "quarterly": {"periods": [{"label": l, "start": s, "end": e} for l, s, e, _ in all_quarters],
                       "values": quarterly},
+        **({"reinvested": reinvested} if reinvested else {}),
         "splits": [{"ratio": s.ratio, "after": s.after, "by": s.by} for s in company.splits],
         "notes": [*config.NOTES.get(entry["ticker"], []), *gap_notes], "restated": restated, "absent": absent,
         "sources": {accn: {"form": form, "filed": filed, "url": filing_url(owner[accn], accn)}
@@ -328,7 +347,8 @@ def process(entry: dict) -> dict:
     """Build and check one company. Whatever goes wrong here concerns this company only."""
     store, today = _worker["store"], _worker["today"]
     checked = "former_ciks" in entry or "name" in entry      # one of the ten in config.COMPANIES
-    result = {"ticker": entry["ticker"], "checked": checked, "errors": [], "warnings": []}
+    name = entry.get("name") or universe.display_name(entry["filed_name"], entry["ticker"])
+    result = {"ticker": entry["ticker"], "name": name, "checked": checked, "errors": [], "warnings": []}
     try:
         ciks = [entry["cik"], *entry.get("former_ciks", [])]
         registrants, facts = [store.read("submissions", c) for c in ciks], [store.read("companyfacts", c) for c in ciks]

@@ -146,8 +146,8 @@ def blank_doubtful(company: dict) -> None:
             blank(i, "epsDiluted", "dilutedShares")
             removed.setdefault("Earnings per share and share count", []).append(period["label"])
         if checks["sheetMismatch"][i]:
-            blank(i, "assets", "liabilities", "equity", "returnOnEquity")
-            blank(i + 1, "returnOnEquity")      # it averages in this year's equity
+            blank(i, "assets", "liabilities", "equity", "returnOnEquity", "totalDebt", "netDebt", "investedCapital", "returnOnCapital")
+            blank(i + 1, "returnOnEquity", "returnOnCapital")      # it averages in this year's equity
             checks["sheetMismatch"][i] = None
             removed.setdefault("Assets, liabilities and equity", []).append(period["label"])
         eps, shares, cover = values["epsDiluted"][i], values["dilutedShares"][i], checks["coverShares"][i]

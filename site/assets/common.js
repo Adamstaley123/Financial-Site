@@ -38,6 +38,7 @@ export const tick = (value, unit) => (unit === 'USD' ? money(value) : unit === '
 export function show(value, unit, exact = false) {
   if (value == null) return NONE;
   if (unit === 'percent') return percent(value, exact ? 2 : 1);
+  if (unit === 'times') return sign(value, `${Math.abs(value).toFixed(1)}\u00d7`);
   if (unit === 'USD/shares') return sign(value, `$${Math.abs(value).toFixed(2)}`);
   if (unit === 'shares') {
     return exact ? Math.round(value).toLocaleString('en-US') : value >= 1e9 ? `${(value / 1e9).toFixed(2)}B` : `${(value / 1e6).toFixed(1)}M`;

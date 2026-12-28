@@ -3,6 +3,8 @@
 A static site showing what US companies reported to the SEC, with Treasury yields, inflation and
 the national debt. Every company figure links to the filing it came from. "As Filed" is a working name.
 
+**Before relying on a figure, read [Known issues](KNOWN_ISSUES.md):** what can be wrong, which companies are left out, and why.
+
 ## Run it locally
 
 Python 3.10 or later, no packages to install. SEC requires a contact address in the User-Agent. The
@@ -12,6 +14,7 @@ The SEC step downloads about 3 GB and needs about 5 GB free while it runs.
 ```bash
 python3 -m pipeline                 # fetch everything, build dist/, validate
 python3 -m pipeline build           # rebuild from files already in cache/
+python3 -m pipeline.issues          # rewrite the lists in known-issues/ from the last build
 python3 -m unittest                 # tests, no network
 python3 tests/check_10k.py          # compare the build with figures read from the 10-Ks
 python3 -m http.server 8137 --directory dist
@@ -27,8 +30,10 @@ python3 -m http.server 8137 --directory dist
 | `pipeline/metrics.py` | Which XBRL tags mean which line item |
 | `pipeline/facts.py` | One value per period: latest filing, splits, fiscal years, fourth quarters |
 | `pipeline/repairs.py`, `from_filings.json` | Fills holes in SEC's data feed, including figures copied by hand from filings |
+| `pipeline/capital.py` | Debt, net debt, return on invested capital and reinvestment |
 | `pipeline/economy.py` | Yields, debt and inflation |
 | `pipeline/validate.py` | Checks that must pass before a build is published |
+| `pipeline/issues.py`, `known-issues/` | Every known gap, company by company |
 | `site/` | The pages. `assets/price-chart.js` is the only file that knows about TradingView |
 
 `cache/` and `dist/` are never committed.
@@ -81,6 +86,17 @@ wrong, so the page has a button to try the other exchange.
 - Where the feed has no revenue, an unusual tag is accepted only if income plus costs equals it. Failing that, revenue
   is worked out from gross profit plus cost of sales, or operating income plus total costs. The page says so.
 - A company whose newest 10-K is that of the blank-check shell it merged with is held back until it files its own.
+- If a 10-K gives the year's figure the dates of the fourth quarter as well, that quarter is the year less nine months.
+- Debt comes from one balance sheet at a time. Its lines are added up and compared with any total in the same filing. Where
+  they disagree and nothing settles it, or the interest does not fit, debt is blank. Zero is shown only if the filing has no
+  sign of borrowing. Floor-plan loans are left out, and leases count only where the company includes them in its debt.
+- Net debt is debt less cash and securities listed as current. Long-term securities are not deducted.
+- Return on invested capital is operating income after the tax rate the company paid (21% if that is unknown or freakish),
+  divided by average equity plus net debt. Without operating income, income before tax plus net interest is used. It is blank
+  where capital is under 5% of assets.
+- Reinvestment is the growth in invested capital over five years as a share of profit after tax.
+- None of this applies to banks, brokers, funds, insurers, or others that owe policyholders over 10% of their assets. `PARTIAL_DEBT` in `config.py` lists companies whose finance
+  arm's debt is partly missing from the feed.
 - Fourth-quarter EPS is never derived, because quarterly EPS does not add up to the annual figure.
 - A figure we are unsure of is left blank, not estimated.
 - Some 10-Ks never reach SEC's data feed. The company stays, with a notice naming the missing report.

@@ -95,6 +95,8 @@ def display_name(name: str, ticker: str) -> str:
         text, low = match[0], match[0].lower()
         if low in FIXED:
             return FIXED[low]
+        if len(text) <= 2 and "&" in (name[match.end():match.end() + 1], name[max(match.start() - 1, 0):match.start()]):
+            return text      # AT&T
         if low in SMALL and match.start() > 0:
             return low
         initials = len(text) <= 3 and low not in COMMON and ticker.startswith(text)

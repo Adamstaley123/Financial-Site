@@ -452,7 +452,10 @@ class Company:
         if metric.instant:
             return self.value(metric_id, None, end)
         direct = self.value(metric_id, start, end)
-        if direct or not metric.additive:
+        whole = self.history[metric_id].get((year_start, end), []) if start != year_start else []
+        # Some 10-Ks give the year's figure the dates of its last quarter.
+        misdated = direct and direct.value and any(f.value == direct.value and f.days in ANNUAL_DAYS for f in whole)
+        if direct and not misdated or not metric.additive:
             return direct
         before = (date(start) - dt.timedelta(days=1)).isoformat()
         longer = self.history[metric_id].get((year_start, end))
@@ -513,7 +516,7 @@ def quarters(raw: dict, net_income: Metric, years: list[Year], gaps: dict[str, G
                 found[fact.end] = fact.start
             cumulative[fact.start].add(fact.end)
     for year in years:   # fourth quarters: from the end of the nine months to the year end
-        for end in cumulative[year.start]:
+        for end in sorted(cumulative[year.start]):
             gap = (date(year.end) - date(end)).days
             if gap in QUARTER_DAYS:
                 found[year.end] = (date(end) + dt.timedelta(days=1)).isoformat()

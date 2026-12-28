@@ -10,7 +10,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from pipeline import build, config, economy, fetch, repairs, symbols, universe, validate
+from pipeline import build, capital, config, issues, economy, fetch, repairs, symbols, universe, validate
 from pipeline.facts import Company, Year, find_splits, fiscal_years, merge, published_years, quarters
 from pipeline.http import Client, FetchError, sec_client
 from pipeline.metrics import GENERAL, HELPERS, kind_for_sic
@@ -209,7 +209,7 @@ class Universe(unittest.TestCase):
                             ("M/I HOMES, INC.", "MHO"): "M/I Homes, Inc.", ("CULLEN/FROST BANKERS, INC.", "CFR"): "Cullen/Frost Bankers, Inc.",
                             ("ABERCROMBIE & FITCH CO /DE/", "ANF"): "Abercrombie & Fitch Co",
                             ("ATN INTERNATIONAL, INC.", "ATNI"): "ATN International, Inc.",
-                            ("MCDONALD'S CORP", "MCD"): "McDonald's Corp",
+                            ("MCDONALD'S CORP", "MCD"): "McDonald's Corp", ("AT&T INC.", "T"): "AT&T Inc.",
                             ("eBay Inc.", "EBAY"): "eBay Inc.", ("ELI LILLY & Co", "LLY"): "Eli Lilly & Co", ("BANK OF HAWAII CORP", "BOH"): "Bank of Hawaii Corp"}.items():
             self.assertEqual(universe.display_name(*given), want)
 
@@ -245,6 +245,12 @@ class Quarters(unittest.TestCase):
                                    entry("2025-01-01", "2025-03-31", 21, "2026-05-01", "10-Q")])
         found = quarters(raw, METRICS["netIncome"], fiscal_years(raw, METRICS["netIncome"], "0731"))
         self.assertEqual([(label, end) for label, _, end, _ in found], [("Q3 FY2025", "2025-04-30")])
+
+    def test_full_year_dated_as_the_fourth_quarter(self):
+        """L3Harris gives operating income for the year with the dates of its last quarter as well."""
+        raw = facts(OperatingIncomeLoss=[entry("2025-01-01", "2025-09-30", 1717, "2025-11-01", "10-Q"), entry("2025-01-01", "2025-12-31", 2110, "2026-02-01"),
+                                         entry("2025-10-01", "2025-12-31", 2110, "2026-02-01")])
+        self.assertEqual(company(raw).quarter("operatingIncome", "2025-10-01", "2025-12-31", "2025-01-01").value, 393)
 
     def test_eps_is_never_derived(self):
         raw = facts(NetIncomeLoss=self.rows())
@@ -563,6 +569,126 @@ class MissingRevenue(unittest.TestCase):
             self.assertIsNone(repairs.out_of_date("MTH", filings))
             filings[0]["filings"]["recent"]["reportDate"] = ["2026-12-31"]
             self.assertIn("2026-12-31", repairs.out_of_date("MTH", filings))
+
+
+class Capital(unittest.TestCase):
+    START, END = "2025-01-01", "2025-12-31"
+
+    def books(self, flows=None, **sheet):
+        sheet = {"Assets": 1000e6, "LiabilitiesAndStockholdersEquity": 1000e6, "StockholdersEquity": 400e6, **sheet}
+        tags = {t: [entry(None, self.END, v, "2026-02-01")] for t, v in sheet.items()}
+        tags.update({t: [entry(self.START, self.END, v, "2026-02-01")] for t, v in (flows or {}).items()})
+        return capital.Books(facts(**tags))
+
+    def debt(self, flows=None, **sheet):
+        found = self.books(flows, **sheet).debt(self.START, self.END)
+        return found and round(found.value / 1e6)
+
+    def test_lines_are_added_up(self):
+        self.assertEqual(self.debt(LongTermDebtNoncurrent=68e6, LongTermDebtCurrent=10e6, CommercialPaper=2e6), 80)
+
+    def test_short_term_loans_are_not_counted_twice(self):
+        """Parker-Hannifin's part due within a year includes its commercial paper. Home Depot's does not."""
+        self.assertEqual(self.debt(LongTermDebtAndCapitalLeaseObligations=67e6, LongTermDebtAndCapitalLeaseObligationsCurrent=17e6,
+                                   CommercialPaper=10e6, LongTermDebt=74e6), 84)
+        self.assertEqual(self.debt(LongTermDebtAndCapitalLeaseObligations=463e6, LongTermDebtAndCapitalLeaseObligationsCurrent=50e6,
+                                   CommercialPaper=45e6, DebtAndCapitalLeaseObligations=513e6), 558)
+        self.assertEqual(self.debt(LongTermDebtNoncurrent=33e6, LongTermDebtCurrent=5.4e6, ShortTermBorrowings=6.6e6,
+                                   ShortTermBankLoansAndNotesPayable=1.2e6), 40)
+
+    def test_a_line_the_total_reveals(self):
+        """Cummins has bank loans and commercial paper. Only its total shows that both count."""
+        self.assertEqual(self.debt(LongTermDebtAndCapitalLeaseObligations=679e6, LongTermDebtCurrent=9e6, ShortTermBankLoansAndNotesPayable=31e6,
+                                   CommercialPaper=35e6, DebtInstrumentCarryingAmount=754e6), 754)
+
+    def test_no_figure_where_the_ways_disagree(self):
+        self.assertIsNone(self.debt(LongTermDebtNoncurrent=100e6, LongTermDebtCurrent=10e6, LongTermDebt=200e6))
+        self.assertIsNone(self.debt(SeniorNotes=100e6, LineOfCredit=200e6))
+        self.assertIsNone(self.debt(LongTermDebt=65e6, LongTermDebtCurrent=25e6))                              # Aspen Aerogels
+        self.assertEqual(self.debt(LongTermDebt=65e6, LongTermDebtCurrent=25e6, LongTermNotesPayable=40e6), 65)
+        self.assertIsNone(self.debt(LongTermDebt=300e6, LongTermDebtCurrent=15e6, LineOfCredit=355e6))         # Simpson
+
+    def test_no_debt_or_no_data(self):
+        self.assertEqual(self.debt({"InterestPaidNet": 0.1e6}), 0)
+        self.assertIsNone(self.debt({"InterestPaidNet": 50e6}))                       # Paccar
+        self.assertIsNone(self.debt({"ProceedsFromIssuanceOfLongTermDebt": 99e6}))    # Textron
+        self.assertIsNone(self.debt({"InterestExpense": 30e6}, LongTermDebtNoncurrent=50e6))      # far too much interest
+
+    def test_cash(self):
+        cash = lambda **sheet: (found := self.books(CashAndCashEquivalentsAtCarryingValue=100e6, **sheet).cash(self.END)) and round(found.value / 1e6)
+        self.assertEqual(cash(MarketableSecuritiesCurrent=50e6, MarketableSecuritiesNoncurrent=70e6), 150)
+        self.assertEqual(cash(MarketableSecuritiesCurrent=50e6, AssetsCurrent=160e6, InventoryNet=40e6), 100)     # already counted as cash
+        self.assertEqual(cash(CashCashEquivalentsAndShortTermInvestments=135e6, MarketableSecurities=19e6), 154)  # Coca-Cola
+        self.assertEqual(cash(CashCashEquivalentsAndShortTermInvestments=200e6, ShortTermInvestments=60e6, LongTermInvestments=40e6), 160)
+        self.assertEqual(cash(MarketableSecuritiesCurrent=70e6, ShortTermInvestments=55e6, AssetsCurrent=160e6), 155)
+        self.assertIsNone(cash(AvailableForSaleSecuritiesDebtSecurities=300e6))      # Nvidia, before its figure was copied by hand
+
+    def test_interest_is_the_income_statement_figure(self):
+        """Cummins."""
+        interest = lambda **flows: self.books(flows).interest(self.START, self.END).value / 1e6
+        self.assertEqual(interest(InterestExpense=329e6, InterestExpenseDebt=360e6), 329)
+        self.assertEqual(interest(InterestExpense=5e6, InterestExpenseDebt=360e6), 360)
+
+    def test_equity_that_is_only_a_part(self):
+        """Agilent."""
+        whole = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+        self.assertEqual(self.books(Liabilities=600e6, **{whole: -20e6}).equity(self.END).value, 400e6)
+        self.assertEqual(self.books(Liabilities=500e6, MinorityInterest=100e6, **{whole: 500e6}).equity(self.END).value, 500e6)
+
+    def test_return_and_reinvestment(self):
+        years, tags = [Year(f"{y}-01-01", f"{y}-12-31", y) for y in range(2020, 2026)], {}
+        for i, y in enumerate(years):
+            filed = f"{y.label + 1}-02-01"
+            at = {"Assets": 1000, "StockholdersEquity": 400 + 20 * i, "LongTermDebtNoncurrent": 200, "CashAndCashEquivalentsAtCarryingValue": 100}
+            over = {"IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 90 + 10 * i,
+                    "IncomeTaxExpenseBenefit": (90 + 10 * i) / 4, "InterestExpense": 10}
+            for t, v in at.items():
+                tags.setdefault(t, []).append(entry(None, y.end, v * 1e6, filed, accn=str(y.label)))
+            for t, v in over.items():
+                tags.setdefault(t, []).append(entry(y.start, y.end, v * 1e6, filed, accn=str(y.label)))
+        operating = {y.end: (100 + 10 * i) * 1e6 for i, y in enumerate(years)}
+        joined = lambda a, b: b.label == a.label + 1
+        rows, kept = capital.measure(capital.Books(facts(**tags)), years, 6, operating, {}, joined)
+        self.assertIsNone(rows["returnOnCapital"][0])
+        self.assertEqual(rows["returnOnCapital"][-1]["v"], round(150 * .75 / 590 * 100, 2))      # capital went from 580 to 600
+        self.assertEqual(rows["interestCover"][-1]["v"], 15.0)
+        self.assertEqual((kept["added"], kept["profit"], kept["returnOnAdded"]), (100e6, 487.5e6, 37.5))
+        # Without operating income it is worked out from income before tax, which comes to the same here.
+        self.assertEqual(capital.measure(capital.Books(facts(**tags)), years, 6, {}, {}, joined)[0]["returnOnCapital"][-1]["v"],
+                         rows["returnOnCapital"][-1]["v"])
+
+    def test_insurers_under_another_industry_code(self):
+        """GE still has old life policies. ABM only sets money aside for its own staff's accidents."""
+        policies, claims = self.books(LiabilityForFuturePolicyBenefits=300e6), self.books(LiabilityForClaimsAndClaimsAdjustmentExpense=300e6)
+        self.assertEqual([policies.insures("3600"), claims.insures("7340"), claims.insures("6411"), claims.insures(None)], [True, False, True, False])
+
+    def test_a_tag_that_is_not_on_the_balance_sheet(self):
+        """LyondellBasell."""
+        raw = facts(**{t: [entry(None, self.END, v, "2026-02-01")] for t, v in {"Assets": 1000e6, "StockholdersEquity": 400e6,
+                       "CashAndCashEquivalentsAtCarryingValue": 100e6, "MarketableSecuritiesCurrent": 60e6}.items()})
+        self.assertEqual([capital.Books(raw, ignore).cash(self.END).value for ignore in ((), ("MarketableSecuritiesCurrent",))], [160e6, 100e6])
+
+    def test_lenders_are_left_out(self):
+        self.assertEqual([capital.is_financial(c) for c in ("6211", "6726", None, "6798", "3711")], [True, True, True, False, False])
+
+
+class KnownIssues(unittest.TestCase):
+    def test_years_are_joined_into_spans(self):
+        self.assertEqual(issues._spans(["FY2024", "FY2019", "FY2020", "FY2021"]), "FY2019-FY2021, FY2024")
+
+    def test_one_company(self):
+        point = {"v": 1}
+        company = {"ticker": "X", "kind": "general", "absent": [{"form": "10-Q", "period": "2025-09-30"}], "chart": {"tradingview": []},
+                   "notes": ["Dividends per share for FY2025 are blank because the figures in SEC's data do not agree with each other. Check the filing."],
+                   "metrics": {"revenue": {"label": "Revenue"}, "netIncome": {"label": "Net income"}},
+                   "annual": {"periods": [{"label": f"FY{y}"} for y in range(2021, 2026)],
+                              "values": {"revenue": [point] * 4 + [None], "assets": [point] * 5, "liabilities": [point] * 5, "equity": [point] * 5,
+                                         "totalDebt": [None] * 5, "returnOnCapital": [None] * 5}}}
+        found = issues.company_issues(company, ["X FY2023: implied share count changed 2.00x, so a split may be missing"])
+        self.assertEqual([(issue, years) for issue, years, _ in found],
+                         [("Report missing from SEC's data feed", ""), ("No price chart", ""), ("Revenue blank", "FY2025"),
+                          ("Contradictory figures left blank", "FY2025"), ("Debt blank", "FY2025"), ("Return on invested capital blank", "FY2025"),
+                          ("Share count jumps", "FY2023")])
 
 
 class Bank(unittest.TestCase):
