@@ -711,6 +711,11 @@ class Capital(unittest.TestCase):
         self.assertEqual(last["returnOnCapital3"], round(160 * .75 / 610 * 100, 2))
         self.assertEqual(last["returnBeforeGoodwill"], round(170 * .75 / 530 * 100, 2))
         self.assertIsNone(rows["returnOnCapital3"][2])
+        self.assertEqual(last["reinvested"], round(20 / (170 * .75) * 100, 1))
+        books = lambda profit, before, after: capital._put_back(capital.Profit(profit, 0.0, ""), capital.Sum(before, (), ""), capital.Sum(after, (), ""))
+        self.assertEqual(books(50, 1000, 980)["v"], -40)      # capital shrank
+        self.assertIsNone(books(5, 1000, 1200))               # hardly any profit
+        self.assertIsNone(books(-50, 1000, 1200))
         self.assertEqual(last["debtToEbitda"], round(250 / 220, 1))
         self.assertEqual((burden["leases"], burden["cover"]), (50e6, 17.5))
         self.assertEqual((burden["worstFall"]["fall"], burden["earns"]), (0.0, True))

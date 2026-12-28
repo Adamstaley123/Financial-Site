@@ -200,6 +200,9 @@ Coverage of the newest year, leaving out financial companies:
 
 What to keep in mind:
 
+- **“Profit reinvested” jumps from year to year.** It is one year's rise in invested capital as a share of operating profit after tax, not of net income, so that it fits the return
+  on capital. One purchase can take it far above 100%, and debt repaid or cash that builds up can take it below zero. The five-year figure says more. It is
+  blank if profit is under 1% of invested capital.
 - **There is no single agreed definition.** Others leave out goodwill, add leases, or use capital at the start of the year.
 - **Goodwill counts as capital** in the main figure. A big purchase lowers the return at once, and the growth in capital includes purchases, not only
   building and equipment. The figure without goodwill shows the business itself, but it hides the price paid for it. Other intangible assets that

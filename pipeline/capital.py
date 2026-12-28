@@ -70,6 +70,7 @@ CAPITALISED = ("InterestCostsCapitalized", "InterestCostsCapitalizedAdjustment",
 WRITE_DOWNS = (("GoodwillAndIntangibleAssetImpairment",), ("AssetImpairmentCharges",), ("ImpairmentOfLongLivedAssetsHeldForUse",),
                ("GoodwillImpairmentLoss", "ImpairmentOfIntangibleAssetsIndefinitelivedExcludingGoodwill", "ImpairmentOfIntangibleAssetsFinitelived"))
 FEWEST_YEARS = 6      # shorter histories may simply have missed the bad years
+HARDLY_ANY = 0.01     # profit below this share of invested capital is too little to measure reinvestment against
 TOO_HIGH = 15      # percent. A rate above this means that the interest and the debt do not belong together.
 
 US_TAX = 0.21
@@ -476,7 +477,7 @@ LABELS = {
     "interestCover": ("Interest cover", "times"), "investedCapital": ("Invested capital", "USD"),
     "returnOnCapital": ("Return on invested capital", "percent"), "returnOnCapital3": ("Return on invested capital, 3-year average", "percent"),
     "returnBeforeGoodwill": ("Return on invested capital, without goodwill", "percent"),
-    "rateOnDebt": ("Interest rate on debt", "percent"), "debtToEbitda": ("Debt / EBITDA", "times"),
+    "reinvested": ("Profit reinvested", "percent"), "rateOnDebt": ("Interest rate on debt", "percent"), "debtToEbitda": ("Debt / EBITDA", "times"),
 }
 OPERATING, WORKED_OUT = "Operating income", "Income before tax plus net interest"
 
@@ -522,6 +523,7 @@ def measure(books: Books, every_year: list, shown: int, operating: dict[str, flo
         rows["returnOnCapital"].append(_return(profit, usable[i - 1], usable[i], "return on capital") if runs[i] > 1 else None)
         rows["returnOnCapital3"].append(_three_years(profits, usable, i) if runs[i] > 3 else None)
         rows["returnBeforeGoodwill"].append(_without_goodwill(books, profit, years, usable, i) if runs[i] > 1 else None)
+        rows["reinvested"].append(_put_back(profit, sheets[i - 1][2], invested) if runs[i] > 1 else None)
         rate = books.rate(year.start, year.end, years[i - 1].end, sheets[i - 1][0], debt) if runs[i] > 1 else None
         rows["rateOnDebt"].append(rate if rate and rate["v"] <= TOO_HIGH else None)
         worn = books.depreciation(year.start, year.end)
@@ -541,6 +543,15 @@ def measure(books: Books, every_year: list, shown: int, operating: dict[str, flo
     burden["earns"] = profits[-1].before + cuts[-1] > 0 if profits[-1] else None
     burden["worstFall"] = _worst_fall([(y, p.before + cut if p else None) for y, p, cut in list(zip(years, profits, cuts))[-runs[-1]:]])
     return {k: v[-shown:] for k, v in rows.items()}, _reinvested(years, runs[-1], profits, [s[2] for s in sheets]), burden
+
+
+def _put_back(profit: Profit | None, before: Sum | None, after: Sum | None) -> dict | None:
+    """The year's rise in invested capital as a share of its profit after tax. The yearly version of `_reinvested`."""
+    if not profit or not before or not after or profit.after <= HARDLY_ANY * max(abs(before.value), abs(after.value)):
+        return None      # as a share of next to nothing, anything looks huge
+    return {"v": round((after.value - before.value) / profit.after * 100, 1), "derived": "capital added / profit",
+            "parts": [["Invested capital at the end of the year", after.value], ["Invested capital a year earlier", before.value],
+                      ["Capital added", after.value - before.value], ["Operating profit after tax", profit.after]]}
 
 
 def _worst_fall(profits: list) -> dict | None:

@@ -7,16 +7,14 @@
 const PROVIDERS = {
   tradingview: {
     name: 'TradingView',
-    script: 'https://widgets.tradingview-widget.com/w/en/tv-mini-chart.js',
+    script: 'https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js',
     link: (symbol) => `https://www.tradingview.com/symbols/${symbol.replace(':', '-')}/`,
     async mount(box, symbol, dark) {
       await import(this.script);
-      const chart = document.createElement('tv-mini-chart');
-      chart.setAttribute('symbol', symbol);
-      chart.setAttribute('time-frame', '12M');
-      chart.setAttribute('show-time-range', '');
-      chart.setAttribute('show-time-scale', '');
-      chart.setAttribute('theme', dark ? 'dark' : 'light');
+      // Their small charts have no price axis. This one does.
+      const chart = document.createElement('tv-advanced-chart');
+      for (const [name, value] of Object.entries({ symbol, interval: '1D', timezone: 'America/New_York', 'time-frame': '12M', 'chart-type': 'area', theme: dark ? 'dark' : 'light',
+        'hide-top-toolbar': '', 'hide-volume': '', 'show-date-ranges': '', 'hide-snapshot-button': '' })) chart.setAttribute(name, value);
       // The widget draws its own TradingView logo and link. Their terms require both to stay.
       box.replaceChildren(chart);
     },

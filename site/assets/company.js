@@ -27,6 +27,7 @@ const HOW = {
   'return on capital': 'Calculated: operating profit after tax, divided by the average of opening and closing invested capital.',
   'return on capital, three years': 'Calculated: operating profit after tax over three years, divided by the average invested capital in each of them.',
   'return on capital without goodwill': 'Calculated: operating profit after tax, divided by average invested capital less goodwill. Goodwill is what was paid for other companies above the value of what they owned.',
+  'capital added / profit': 'Calculated: the year\u2019s rise in invested capital, divided by operating profit after tax, before interest. Buying other companies counts. It is over 100% if new debt or shares paid for some of it, and below zero if capital shrank.',
   'interest / debt': 'Calculated: the year\u2019s interest divided by average debt. It is the rate on money already borrowed, not on a new loan.',
   'debt / EBITDA': 'Calculated: debt, with any finance leases kept apart from it, divided by operating profit before depreciation and write-downs.',
   'return on capital, four quarters': 'Calculated: operating profit after tax over the four quarters up to this date, divided by the average of invested capital then and a year earlier.',

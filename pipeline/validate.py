@@ -14,7 +14,7 @@ from . import config, industries
 from .metrics import REQUIRED
 
 NEVER_NEGATIVE = ("capex", "assets", "cash", "deposits", "research", "dilutedShares", "dividendPerShare")
-AVERAGED = ("returnOnCapital", "returnOnCapital3", "returnBeforeGoodwill", "rateOnDebt")      # also use the balance sheet before
+AVERAGED = ("returnOnCapital", "returnOnCapital3", "returnBeforeGoodwill", "reinvested", "rateOnDebt")      # also use the balance sheet before
 FORBIDDEN_KEYS = re.compile(r'"(price|close|marketCap|market_cap|pe|peRatio|priceEarnings)"\s*:', re.I)
 
 
