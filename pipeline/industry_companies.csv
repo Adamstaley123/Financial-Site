@@ -1,0 +1,2516 @@
+cik,ticker,industry
+1090872,A,Healthcare Information and Technology
+1675149,AA,Metals & Mining
+6201,AAL,Air Transport
+1158114,AAOI,Telecom. Equipment
+824142,AAON,Building Materials
+1158449,AAP,Retail (Automotive)
+320193,AAPL,Computers/Peripherals
+1774857,AARD,Drugs (Pharmaceutical)
+1500217,AAT,R.E.I.T.
+1576873,ABAT,Metals & Mining
+1551152,ABBV,Drugs (Biotechnology)
+1703057,ABCL,Healthcare Information and Technology
+318306,ABEO,Drugs (Biotechnology)
+1144980,ABG,Retail (Automotive)
+771497,ABM,Environmental & Waste Services
+1559720,ABNB,Hotel/Gaming
+1576885,ABOS,Drugs (Biotechnology)
+1672688,ABSI,Drugs (Biotechnology)
+1800,ABT,Healthcare Products
+1447028,ABUS,Drugs (Biotechnology)
+1070494,ACAD,Drugs (Biotechnology)
+712034,ACCO,Office Equipment & Services
+843006,ACCS,Software (System & Application)
+1881487,ACDC,Oilfield Services/Equipment
+1698991,ACEL,Hotel/Gaming
+1720580,ACET,Drugs (Biotechnology)
+1520697,ACHC,Hospitals/Healthcare Facilities
+1824502,ACHR,Aerospace/Defense
+1646972,ACI,Retail (Grocery and Food)
+935036,ACIW,Software (System & Application)
+1113232,ACLS,Semiconductor Equipment
+868857,ACM,Engineering/Construction
+1680062,ACMR,Semiconductor Equipment
+1467373,ACN,Computer Services
+95953,ACNT,Steel
+1655923,ACOG,Drugs (Biotechnology)
+1332551,ACR,R.E.I.T.
+1529377,ACRE,R.E.I.T.
+1557746,ACRS,Drugs (Pharmaceutical)
+1781174,ACRV,Drugs (Biotechnology)
+2098,ACU,Healthcare Products
+821130,AD,Telecom (Wireless)
+796343,ADBE,Software (System & Application)
+917251,ADC,Retail (REITs)
+1771910,ADCT,Drugs (Biotechnology)
+1803696,ADEA,Software (System & Application)
+6281,ADI,Semiconductor
+7084,ADM,Farming/Agriculture
+1368514,ADMA,Drugs (Biotechnology)
+1670541,ADNT,Auto Parts
+8670,ADP,Business & Consumer Services
+1478320,ADPT,Healthcare Information and Technology
+769397,ADSK,Software (System & Application)
+1703056,ADT,Business & Consumer Services
+926282,ADTN,Telecom. Equipment
+1468328,ADUS,Healthcare Support Services
+1776661,ADV,Advertising
+2048519,AEBI,Construction Supplies
+1002910,AEE,Utility (General)
+1040470,AEHR,Semiconductor Equipment
+927003,AEIS,Electronics (General)
+1823584,AENT,Retail (Distributors)
+919012,AEO,Retail (Special Lines)
+4904,AEP,Power
+1984060,AESI,Oilfield Services/Equipment
+1789029,AEVA,Electronics (General)
+1362190,AEYE,Software (System & Application)
+880266,AGCO,Farming/Agriculture
+1098972,AGEN,Drugs (Biotechnology)
+1439222,AGIO,Drugs (Biotechnology)
+1831097,AGL,Healthcare Support Services
+100591,AGX,Engineering/Construction
+78749,AGYS,Software (System & Application)
+1725255,AHCO,Healthcare Support Services
+1632970,AHR,R.E.I.T.
+1577526,AI,Software (System & Application)
+819793,AIN,Machinery
+1774170,AIOT,Electronics (General)
+1667011,AIP,Software (System & Application)
+1750,AIR,Aerospace/Defense
+1272842,AIRG,Electronics (General)
+1855474,AIRJ,Machinery
+1927958,AIRO,Aerospace/Defense
+1870940,AIRS,Healthcare Support Services
+1842566,AISP,Software (System & Application)
+109563,AIT,Retail (Distributors)
+922864,AIV,R.E.I.T.
+354190,AJG,Insurance (General)
+1086222,AKAM,Software (Internet)
+1517022,AKBA,Drugs (Biotechnology)
+899629,AKR,Retail (REITs)
+1736297,ALAB,Semiconductor
+915913,ALB,Chemical (Specialty)
+3545,ALCO,Farming/Agriculture
+1341235,ALDX,Drugs (Biotechnology)
+1653087,ALEC,Drugs (Biotechnology)
+897077,ALG,Farming/Agriculture
+866291,ALGM,Semiconductor
+1097149,ALGN,Healthcare Products
+1362468,ALGT,Air Transport
+1317685,ALH,Machinery
+1809104,ALIT,Business & Consumer Services
+766421,ALK,Air Transport
+1520262,ALKS,Drugs (Biotechnology)
+1529274,ALKT,Software (System & Application)
+1579241,ALLE,Building Materials
+1737287,ALLO,Drugs (Biotechnology)
+1847367,ALMS,Drugs (Pharmaceutical)
+1828805,ALMU,Semiconductor Equipment
+46129,ALNT,Electrical Equipment
+1178670,ALNY,Drugs (Biotechnology)
+1459200,ALRM,Software (System & Application)
+1411207,ALSN,Construction Supplies
+1326190,ALT,Drugs (Biotechnology)
+1759824,ALTG,Retail (Distributors)
+778164,ALTO,Chemical (Specialty)
+1034670,ALV,Auto Parts
+3499,ALX,Retail (REITs)
+1810182,ALXO,Drugs (Biotechnology)
+1623925,AM,Oil/Gas Distribution
+6951,AMAT,Semiconductor Equipment
+1280263,AMBA,Semiconductor
+1500412,AMBQ,Semiconductor
+1411579,AMC,Entertainment
+1937891,AMCI,Electronics (General)
+1748790,AMCR,Packaging & Container
+1514991,AMCX,Broadcasting
+2488,AMD,Semiconductor
+1037868,AME,Electrical Equipment
+318154,AMGN,Drugs (Biotechnology)
+1562401,AMH,R.E.I.T.
+1047127,AMKR,Semiconductor Equipment
+1658551,AMLX,Drugs (Pharmaceutical)
+1142750,AMN,Healthcare Support Services
+1297184,AMPH,Drugs (Pharmaceutical)
+1866692,AMPL,Software (System & Application)
+1899287,AMPX,Electrical Equipment
+1533924,AMPY,Oil/Gas (Production and Exploration)
+1704715,AMR,Steel
+1488139,AMRC,Engineering/Construction
+1723128,AMRX,Drugs (Pharmaceutical)
+880807,AMSC,Electrical Equipment
+1053507,AMT,R.E.I.T.
+2011286,AMTM,Business & Consumer Services
+738214,AMTX,Oilfield Services/Equipment
+1393584,AMWL,Healthcare Information and Technology
+1018724,AMZN,Retail (General)
+350698,AN,Retail (Automotive)
+1370053,ANAB,Drugs (Biotechnology)
+821026,ANDE,Food Wholesalers
+1596532,ANET,Telecom. Equipment
+1018840,ANF,Retail (Special Lines)
+1705110,ANGI,Software (Entertainment)
+1275187,ANGO,Healthcare Products
+1865200,ANGX,Entertainment
+898437,ANIK,Drugs (Biotechnology)
+1023024,ANIP,Drugs (Pharmaceutical)
+715446,ANIX,Drugs (Biotechnology)
+1528115,ANNX,Drugs (Biotechnology)
+1999480,ANRO,Drugs (Pharmaceutical)
+1880438,ANTX,Drugs (Pharmaceutical)
+1477845,ANVS,Drugs (Biotechnology)
+315293,AON,Insurance (General)
+784199,AORT,Healthcare Products
+91142,AOS,Building Materials
+1387467,AOSL,Semiconductor
+1808997,AOUT,Recreation
+1841666,APA,Oil/Gas (Production and Exploration)
+2969,APD,Chemical (Specialty)
+1201792,APEI,Education
+1796209,APG,Engineering/Construction
+820313,APH,Electronics (General)
+1144879,APLD,Software (Internet)
+1418121,APLE,R.E.I.T.
+6845,APOG,Building Materials
+1751008,APP,Software (System & Application)
+1433195,APPF,Software (System & Application)
+317788,APPS,Software (System & Application)
+884269,APT,Building Materials
+1521332,APTV,Auto Parts
+719135,APYX,Healthcare Products
+1398733,AQST,Drugs (Pharmaceutical)
+1433270,AR,Oil/Gas (Production and Exploration)
+1818274,ARAI,Transportation
+1138723,ARAY,Healthcare Products
+894405,ARCB,Trucking
+1768224,ARCT,Drugs (Biotechnology)
+1756655,ARDT,Hospitals/Healthcare Facilities
+1437402,ARDX,Drugs (Biotechnology)
+1035443,ARE,R.E.I.T.
+1590715,AREC,Coal & Related Energy
+1875444,ARHS,Retail (Building Supply)
+1823794,ARKO,Retail (Automotive)
+1736946,ARLO,Electronics (General)
+1584509,ARMK,Restaurant/Dining
+1389050,AROC,Oilfield Services/Equipment
+1515156,ARQ,Chemical (Specialty)
+1787306,ARQT,Drugs (Biotechnology)
+1820721,ARRY,Electrical Equipment
+1655759,ARVN,Drugs (Pharmaceutical)
+7536,ARW,Computer Services
+879407,ARWR,Drugs (Biotechnology)
+1477720,ASAN,Software (System & Application)
+1847345,ASBP,Drugs (Pharmaceutical)
+1674862,ASH,Chemical (Specialty)
+1673985,ASIX,Chemical (Basic)
+1754170,ASLE,Aerospace/Defense
+1426800,ASMB,Drugs (Biotechnology)
+1817358,ASO,Retail (Special Lines)
+1921865,ASPI,Chemical (Specialty)
+1145986,ASPN,Chemical (Specialty)
+792987,ASTE,Construction Supplies
+1083446,ASTH,Healthcare Support Services
+1780312,ASTS,Telecom. Services
+884144,ASUR,Business & Consumer Services
+720500,ASYS,Semiconductor Equipment
+1350653,ATEC,Healthcare Products
+1580808,ATEN,Software (System & Application)
+1304492,ATEX,Telecom. Services
+1018963,ATI,Aerospace/Defense
+1540684,ATLX,Precious Metals
+1921963,ATMU,Construction Supplies
+879585,ATNI,Telecom. Services
+1388320,ATNM,Drugs (Biotechnology)
+731802,ATO,Power
+1420520,ATOM,Semiconductor Equipment
+1488039,ATOS,Drugs (Biotechnology)
+896622,ATR,Packaging & Container
+1604464,ATRA,Drugs (Biotechnology)
+1323885,ATRC,Healthcare Products
+8063,ATRO,Aerospace/Defense
+1339970,ATYR,Drugs (Biotechnology)
+1534154,AUID,Software (System & Application)
+1600620,AUPH,Drugs (Biotechnology)
+1828108,AUR,Software (System & Application)
+1501796,AURA,Drugs (Biotechnology)
+104918,AVA,Utility (General)
+1832332,AVAH,Healthcare Support Services
+1368622,AVAV,Aerospace/Defense
+1868279,AVBP,Drugs (Biotechnology)
+5981,AVD,Chemical (Specialty)
+1730168,AVGO,Semiconductor
+1593899,AVIR,Drugs (Pharmaceutical)
+1122976,AVNT,Chemical (Specialty)
+1377789,AVNW,Telecom. Equipment
+1802974,AVO,Food Processing
+1777921,AVPT,Software (System & Application)
+8858,AVT,Computer Services
+1722482,AVTR,Healthcare Information and Technology
+1534120,AVTX,Drugs (Biotechnology)
+1314052,AVXL,Drugs (Biotechnology)
+8818,AVY,Packaging & Container
+7431,AWI,Building Materials
+1410636,AWK,Utility (Water)
+1056903,AWR,Utility (Water)
+805928,AXGN,Healthcare Products
+1069183,AXON,Aerospace/Defense
+6207,AXR,Real Estate (Development)
+1579428,AXSM,Drugs (Pharmaceutical)
+1616862,AXTA,Chemical (Specialty)
+1051627,AXTI,Semiconductor Equipment
+1144215,AYI,Electrical Equipment
+866787,AZO,Retail (Automotive)
+933974,AZTA,Healthcare Information and Technology
+8947,AZZ,Building Materials
+12927,BA,Aerospace/Defense
+1941536,BAER,Business & Consumer Services
+1443646,BAH,Business & Consumer Services
+9389,BALL,Packaging & Container
+1747079,BALY,Hotel/Gaming
+1514416,BAND,Telecom. Services
+1819574,BARK,Retail (Special Lines)
+10456,BAX,Healthcare Products
+1836981,BBAI,Computer Services
+1703956,BBCP,Engineering/Construction
+1743881,BBIO,Drugs (Biotechnology)
+1674632,BBNX,Healthcare Products
+1869105,BBOT,Drugs (Biotechnology)
+902791,BBSI,Business & Consumer Services
+1113809,BBW,Retail (Special Lines)
+701985,BBWI,Retail (Special Lines)
+764478,BBY,Retail (Special Lines)
+14930,BC,Recreation
+2023658,BCAX,Drugs (Biotechnology)
+1328581,BCC,Retail (Distributors)
+78890,BCO,Business & Consumer Services
+9326,BCPC,Chemical (Specialty)
+882796,BCRX,Drugs (Biotechnology)
+913142,BDC,Electronics (General)
+790816,BDN,R.E.I.T.
+1439725,BDSX,Healthcare Support Services
+1701541,BDTX,Drugs (Biotechnology)
+10795,BDX,Healthcare Products
+1664703,BE,Electrical Equipment
+1745999,BEAM,Drugs (Biotechnology)
+1779372,BEAT,Healthcare Products
+1398805,BEEM,Electrical Equipment
+1847874,BEEP,Environmental & Waste Services
+1784570,BETA,Aerospace/Defense
+14693,BF-B,Beverage (Alcoholic)
+1437578,BFAM,Education
+1804176,BFLY,Healthcare Products
+907254,BFS,Retail (REITs)
+1996862,BG,Farming/Agriculture
+1278027,BGS,Food Processing
+1474903,BGSF,Business & Consumer Services
+1726173,BH-A,Restaurant/Dining
+885590,BHC,Drugs (Pharmaceutical)
+863436,BHE,Electronics (General)
+1903382,BHM,R.E.I.T.
+1574085,BHR,R.E.I.T.
+1935979,BHVN,Drugs (Biotechnology)
+875045,BIIB,Drugs (Biotechnology)
+1786352,BILL,Software (System & Application)
+12208,BIO,Healthcare Information and Technology
+1709941,BIOA,Drugs (Pharmaceutical)
+1531152,BJ,Retail (General)
+1013488,BJRI,Restaurant/Dining
+1332349,BKD,Hospitals/Healthcare Facilities
+885245,BKE,Retail (Special Lines)
+1075531,BKNG,Hotel/Gaming
+1701605,BKR,Oilfield Services/Equipment
+1753539,BKSY,Business & Consumer Services
+2186,BKTI,Telecom. Equipment
+1838406,BKV,Oil/Gas (Production and Exploration)
+1666134,BL,Software (System & Application)
+1589526,BLBD,Construction Supplies
+1860742,BLCO,Healthcare Products
+1316835,BLDR,Building Materials
+1280058,BLKB,Software (System & Application)
+2070849,BLLN,Healthcare Support Services
+1546417,BLMN,Restaurant/Dining
+1855747,BLND,Software (System & Application)
+1429764,BLNK,Electrical Equipment
+1462056,BLZE,Software (Internet)
+1830043,BMBL,Software (Entertainment)
+1840439,BMEA,Drugs (Biotechnology)
+9092,BMI,Electronics (General)
+1048477,BMRN,Drugs (Biotechnology)
+14272,BMY,Drugs (Pharmaceutical)
+1838163,BNAI,Computer Services
+1634117,BNED,Retail (Special Lines)
+1411690,BNGO,Healthcare Information and Technology
+1424182,BNL,R.E.I.T.
+1808898,BNTC,Drugs (Biotechnology)
+1494582,BOC,Advertising
+1826889,BODI,Business & Consumer Services
+1782303,BOLD,Drugs (Biotechnology)
+34067,BOOM,Oilfield Services/Equipment
+1610250,BOOT,Retail (Special Lines)
+1372612,BOX,Software (System & Application)
+1383312,BR,Information Services
+1772016,BRBR,Household Products
+746598,BRC,Publishing & Newspapers
+2068577,BRCB,Restaurant/Dining
+1891101,BRCC,Food Processing
+1109354,BRKR,Healthcare Information and Technology
+79282,BRO,Insurance (General)
+1866581,BROS,Restaurant/Dining
+1717547,BRSP,R.E.I.T.
+14846,BRT,R.E.I.T.
+1581068,BRX,Retail (REITs)
+1676238,BRZE,Software (System & Application)
+10329,BSET,Furniture/Home Furnishings
+885725,BSX,Healthcare Products
+1031308,BSY,Software (System & Application)
+1819253,BTMD,Drugs (Pharmaceutical)
+1865782,BTSG,Healthcare Support Services
+1064728,BTU,Coal & Related Energy
+1579298,BURL,Retail (Special Lines)
+1734713,BV,Environmental & Waste Services
+1665988,BVS,Healthcare Products
+1630805,BW,Electrical Equipment
+908255,BWA,Auto Parts
+1120370,BWEN,Electrical Equipment
+1781755,BWIN,Insurance (General)
+1486957,BWXT,Aerospace/Defense
+1301787,BXC,Retail (Distributors)
+1061630,BXMT,R.E.I.T.
+1037540,BXP,R.E.I.T.
+906553,BYD,Hotel/Gaming
+1655210,BYND,Food Processing
+1354866,BYRN,Aerospace/Defense
+1677940,BYSI,Drugs (Biotechnology)
+1871638,BZAI,Semiconductor
+1828972,BZFD,Software (Entertainment)
+1759138,CABA,Drugs (Biotechnology)
+1632127,CABO,Cable TV
+16058,CACI,Business & Consumer Services
+1841387,CADL,Drugs (Biotechnology)
+23217,CAG,Food Processing
+721371,CAH,Healthcare Support Services
+2019410,CAI,Drugs (Biotechnology)
+887596,CAKE,Restaurant/Dining
+14707,CAL,Retail (Special Lines)
+16160,CALM,Food Processing
+1406666,CALX,Telecom. Equipment
+1133869,CAPR,Drugs (Biotechnology)
+723612,CAR,Transportation
+1494259,CARG,Software (Entertainment)
+1794546,CARL,Healthcare Products
+1783180,CARR,Building Materials
+1683606,CARS,Software (Entertainment)
+1579091,CART,Retail (Grocery and Food)
+726958,CASY,Retail (Grocery and Food)
+18255,CATO,Retail (Special Lines)
+728387,CATX,Drugs (Biotechnology)
+1639438,CAVA,Restaurant/Dining
+1253689,CBIO,Drugs (Biotechnology)
+910612,CBL,Retail (REITs)
+1861107,CBLL,Healthcare Products
+1138118,CBRE,Real Estate (Operations & Services)
+1067294,CBRL,Restaurant/Dining
+16040,CBT,Chemical (Basic)
+1705843,CBUS,Drugs (Biotechnology)
+1818201,CCC,Software (System & Application)
+1662579,CCCC,Drugs (Biotechnology)
+1051470,CCI,R.E.I.T.
+1219601,CCK,Packaging & Container
+815097,CCL,Hotel/Gaming
+1582982,CCLD,Healthcare Information and Technology
+1158324,CCOI,Telecom. Services
+1576940,CCS,Homebuilding
+1866633,CCSI,Software (System & Application)
+215466,CDE,Precious Metals
+1666071,CDLX,Advertising
+1217234,CDNA,Drugs (Biotechnology)
+2079999,CDNL,Engineering/Construction
+813672,CDNS,Software (System & Application)
+860546,CDP,R.E.I.T.
+1860543,CDRE,Aerospace/Defense
+1402057,CDW,Computer Services
+1200375,CDXS,Healthcare Information and Technology
+727273,CDZI,Utility (Water)
+1306830,CE,Chemical (Specialty)
+3197,CECO,Machinery
+1868275,CEG,Power
+1603454,CELC,Drugs (Biotechnology)
+1341766,CELH,Beverage (Soft)
+1707919,CENN,Auto & Truck
+887733,CENT,Household Products
+949157,CENX,Metals & Mining
+1020214,CERS,Healthcare Products
+1827090,CERT,Healthcare Information and Technology
+1173489,CEVA,Semiconductor
+1324404,CF,Chemical (Specialty)
+1789972,CGEM,Drugs (Biotechnology)
+851205,CGNX,Electronics (General)
+1991792,CGON,Drugs (Biotechnology)
+1455365,CGTX,Drugs (Pharmaceutical)
+1631569,CHCT,R.E.I.T.
+313927,CHD,Household Products
+20212,CHDN,Hotel/Gaming
+19584,CHE,Healthcare Support Services
+1517175,CHEF,Food Wholesalers
+1364954,CHGG,Education
+1046311,CHH,Hotel/Gaming
+1571776,CHMI,R.E.I.T.
+1777393,CHPT,Electrical Equipment
+1486159,CHRD,Oil/Gas (Production and Exploration)
+1512762,CHRS,Drugs (Biotechnology)
+1043277,CHRW,Transportation
+1091667,CHTR,Cable TV
+1766502,CHWY,Retail (Special Lines)
+936395,CIEN,Telecom. Equipment
+894556,CITR,Office Equipment & Services
+21665,CL,Household Products
+913277,CLAR,Recreation
+1958086,CLB,Oilfield Services/Equipment
+1476045,CLDT,R.E.I.T.
+744218,CLDX,Drugs (Biotechnology)
+764065,CLF,Steel
+796505,CLFD,Telecom. Equipment
+822818,CLH,Environmental & Waste Services
+945983,CLMB,Computer Services
+2013745,CLMT,Oilfield Services/Equipment
+1368265,CLNE,Oilfield Services/Equipment
+1822791,CLNN,Drugs (Biotechnology)
+1649096,CLPR,R.E.I.T.
+1285550,CLPT,Healthcare Products
+1279704,CLRB,Drugs (Biotechnology)
+1764046,CLVT,Business & Consumer Services
+1441236,CLW,Paper/Forest Products
+21076,CLX,Household Products
+1768446,CLYM,Drugs (Biotechnology)
+22444,CMC,Steel
+1005229,CMCO,Machinery
+1166691,CMCSA,Cable TV
+1058090,CMG,Restaurant/Dining
+26172,CMI,Construction Supplies
+1227654,CMP,Metals & Mining
+1262976,CMPR,Publishing & Newspapers
+1738021,CMPX,Drugs (Biotechnology)
+1626450,CMRC,Software (Internet)
+811156,CMS,Utility (General)
+1026655,CMT,Chemical (Basic)
+1666291,CMTG,R.E.I.T.
+23197,CMTL,Telecom. Equipment
+1677703,CNDT,Information Services
+1567094,CNH,Farming/Agriculture
+1385280,CNK,Entertainment
+1856525,CNM,Retail (Distributors)
+816956,CNMD,Healthcare Products
+1704720,CNNE,Diversified
+1130310,CNP,Utility (General)
+1710366,CNR,Coal & Related Energy
+1842952,CNTX,Drugs (Pharmaceutical)
+911147,CNTY,Hotel/Gaming
+1173204,CNVS,Entertainment
+1070412,CNX,Oil/Gas (Production and Exploration)
+1803599,CNXC,Information Services
+1050377,CNXN,Computer Services
+1482981,COCO,Beverage (Soft)
+1345126,CODI,Diversified
+1622229,COGT,Drugs (Biotechnology)
+820318,COHR,Electronics (General)
+21535,COHU,Semiconductor Equipment
+317540,COKE,Beverage (Soft)
+1455863,COLD,R.E.I.T.
+1267565,COLL,Drugs (Pharmaceutical)
+1050797,COLM,Apparel
+1563190,COMP,Real Estate (Operations & Services)
+2014596,CON,Hospitals/Healthcare Facilities
+711404,COO,Healthcare Products
+1857853,COOK,Furniture/Home Furnishings
+1163165,COP,Oil/Gas (Production and Exploration)
+1140859,COR,Healthcare Support Services
+1088856,CORT,Drugs (Pharmaceutical)
+909832,COST,Retail (General)
+1024305,COTY,Household Products
+1651562,COUR,Education
+1835022,COYA,Drugs (Biotechnology)
+16732,CPB,Food Processing
+1672909,CPHC,Hotel/Gaming
+19745,CPK,Power
+1834584,CPNG,Retail (General)
+1530721,CPRI,Apparel
+900075,CPRT,Business & Consumer Services
+1320461,CPS,Auto Parts
+814676,CPSH,Electronics (General)
+906345,CPT,R.E.I.T.
+1944013,CR,Machinery
+1053706,CRAI,Business & Consumer Services
+1595097,CRBP,Drugs (Biotechnology)
+1619856,CRBU,Drugs (Biotechnology)
+1609253,CRC,Oil/Gas (Production and Exploration)
+1828962,CRCT,Furniture/Home Furnishings
+25475,CRD-A,Insurance (General)
+1213037,CRDF,Drugs (Biotechnology)
+1807794,CRDO,Semiconductor
+1866175,CRGY,Oil/Gas (Production and Exploration)
+849395,CRH,Construction Supplies
+1060822,CRI,Apparel
+1108205,CRIS,Drugs (Biotechnology)
+23194,CRK,Oil/Gas (Production and Exploration)
+1100682,CRL,Healthcare Information and Technology
+1108524,CRM,Software (System & Application)
+1410098,CRMD,Drugs (Pharmaceutical)
+1768267,CRNC,Software (System & Application)
+1334036,CROX,Shoe
+17843,CRS,Aerospace/Defense
+1674416,CRSP,Drugs (Biotechnology)
+1743759,CRSR,Computers/Peripherals
+772406,CRUS,Semiconductor
+874866,CRVL,Healthcare Support Services
+1053691,CRVO,Drugs (Biotechnology)
+1626971,CRVS,Drugs (Biotechnology)
+1535527,CRWD,Software (System & Application)
+1769628,CRWV,Software (Internet)
+858877,CSCO,Telecom. Equipment
+1057352,CSGP,Real Estate (Operations & Services)
+790051,CSL,Building Materials
+356037,CSPI,Computer Services
+798359,CSR,R.E.I.T.
+1447362,CSTL,Healthcare Support Services
+1563411,CSTM,Metals & Mining
+1016281,CSV,Business & Consumer Services
+1624794,CSW,Building Materials
+723254,CTAS,Business & Consumer Services
+1793229,CTEV,Healthcare Information and Technology
+1502377,CTGO,Metals & Mining
+1831915,CTKB,Healthcare Information and Technology
+1877939,CTM,Computer Services
+1501989,CTMX,Drugs (Biotechnology)
+1855175,CTNM,Drugs (Pharmaceutical)
+23795,CTO,R.E.I.T.
+1851484,CTOR,Drugs (Biotechnology)
+1709682,CTOS,Retail (Distributors)
+1590717,CTRE,R.E.I.T.
+1981599,CTRI,Engineering/Construction
+1318484,CTRN,Retail (Special Lines)
+26058,CTS,Electronics (General)
+1058290,CTSH,Computer Services
+1175151,CTSO,Healthcare Products
+1755672,CTVA,Chemical (Specialty)
+1298675,CUBE,R.E.I.T.
+1645460,CUE,Drugs (Biotechnology)
+723603,CULP,Apparel
+2027317,CURB,Retail (REITs)
+1776909,CURI,Entertainment
+1792781,CURV,Retail (Special Lines)
+25232,CUZ,R.E.I.T.
+278166,CVCO,Homebuilding
+1590584,CVEO,Business & Consumer Services
+1290900,CVGI,Construction Supplies
+1376139,CVI,Oilfield Services/Equipment
+928658,CVLG,Trucking
+1169561,CVLT,Software (System & Application)
+725363,CVM,Drugs (Biotechnology)
+1690820,CVNA,Retail (Automotive)
+1235912,CVRX,Healthcare Products
+64803,CVS,Healthcare Support Services
+26324,CW,Aerospace/Defense
+928340,CWCO,Utility (Water)
+1669779,CWH,Retail (Automotive)
+1628369,CWK,Real Estate (Operations & Services)
+911177,CWST,Environmental & Waste Services
+1035201,CWT,Utility (Water)
+1820875,CXAI,Software (System & Application)
+1569345,CXM,Software (System & Application)
+25445,CXT,Electronics (General)
+1070985,CXW,Business & Consumer Services
+1108109,CYH,Hospitals/Healthcare Facilities
+1874097,CYN,Software (System & Application)
+1124524,CYRX,Healthcare Information and Technology
+1061983,CYTK,Drugs (Biotechnology)
+1590895,CZR,Hotel/Gaming
+715957,D,Utility (General)
+915779,DAKT,Electronics (General)
+27904,DAL,Air Transport
+26780,DAN,Auto Parts
+916540,DAR,Farming/Agriculture
+1401914,DARE,Drugs (Pharmaceutical)
+1792789,DASH,Restaurant/Dining
+28823,DBD,Computers/Peripherals
+1319947,DBI,Retail (Special Lines)
+1467623,DBX,Software (System & Application)
+1852353,DC,Precious Metals
+1822359,DCGO,Healthcare Support Services
+29644,DCI,Machinery
+30305,DCO,Aerospace/Defense
+872912,DCTH,Healthcare Products
+1666700,DD,Chemical (Specialty)
+910638,DDD,Machinery
+1561550,DDOG,Software (System & Application)
+28917,DDS,Retail (General)
+1622194,DEA,R.E.I.T.
+1922446,DEC,Oil/Gas (Production and Exploration)
+910521,DECK,Shoe
+1364250,DEI,R.E.I.T.
+1571996,DELL,Computers/Peripherals
+1867066,DERM,Drugs (Pharmaceutical)
+1825088,DFH,Homebuilding
+29534,DG,Retail (General)
+854775,DGII,Telecom. Equipment
+1022079,DGX,Healthcare Support Services
+1861795,DH,Healthcare Information and Technology
+1075415,DHC,R.E.I.T.
+882184,DHI,Homebuilding
+313616,DHR,Healthcare Information and Technology
+1393883,DHX,Software (Entertainment)
+1600641,DIBS,Retail (General)
+49754,DIN,Restaurant/Dining
+1915657,DINO,Oilfield Services/Equipment
+29002,DIOD,Semiconductor
+1744489,DIS,Entertainment
+783412,DJCO,Software (System & Application)
+1849635,DJT,Software (Entertainment)
+1694426,DK,Oilfield Services/Equipment
+1883685,DKNG,Hotel/Gaming
+1089063,DKS,Retail (Special Lines)
+1308547,DLB,Software (System & Application)
+785557,DLHC,Business & Consumer Services
+1297996,DLR,R.E.I.T.
+1649744,DLTH,Retail (Special Lines)
+935703,DLTR,Retail (General)
+27996,DLX,Publishing & Newspapers
+1401040,DMAC,Drugs (Biotechnology)
+1830214,DNA,Healthcare Information and Technology
+1714899,DNLI,Drugs (Biotechnology)
+1599617,DNOW,Retail (Distributors)
+1690585,DNTH,Drugs (Biotechnology)
+1857154,DNUT,Restaurant/Dining
+765880,DOC,R.E.I.T.
+1582961,DOCN,Software (Internet)
+1516513,DOCS,Healthcare Information and Technology
+1261333,DOCU,Software (System & Application)
+1857475,DOLE,Food Processing
+868780,DORM,Auto Parts
+1878897,DOUG,Real Estate (Operations & Services)
+29905,DOV,Machinery
+1751788,DOW,Chemical (Basic)
+1286681,DPZ,Restaurant/Dining
+1298946,DRH,R.E.I.T.
+940944,DRI,Restaurant/Dining
+1533998,DRIO,Healthcare Information and Technology
+1833756,DRS,Aerospace/Defense
+1804745,DRVN,Business & Consumer Services
+1807120,DSGN,Drugs (Biotechnology)
+1828791,DSP,Software (System & Application)
+1773383,DT,Software (System & Application)
+1853825,DTCX,Software (System & Application)
+936340,DTE,Utility (General)
+1884516,DTI,Oilfield Services/Equipment
+1357874,DTIL,Drugs (Biotechnology)
+1842022,DTM,Oil/Gas Distribution
+1326160,DUK,Power
+1562088,DUOL,Education
+1396536,DUOT,Software (System & Application)
+927066,DVA,Healthcare Support Services
+1090012,DVN,Oil/Gas (Production and Exploration)
+1688568,DXC,Computer Services
+1093557,DXCM,Healthcare Products
+813298,DXLG,Retail (Special Lines)
+1020710,DXPE,Retail (Distributors)
+67215,DY,Engineering/Construction
+1818794,DYN,Drugs (Biotechnology)
+931148,EAF,Electrical Equipment
+703351,EAT,Restaurant/Dining
+1065088,EBAY,Retail (General)
+33002,EBF,Publishing & Newspapers
+1367644,EBS,Drugs (Biotechnology)
+2015845,ECG,Engineering/Construction
+31462,ECL,Chemical (Specialty)
+1560258,ECOR,Healthcare Products
+1708035,ECVT,Chemical (Specialty)
+1047862,ED,Utility (General)
+1650664,EDIT,Drugs (Biotechnology)
+1888447,EE,Oil/Gas Distribution
+33185,EFX,Business & Consumer Services
+1066194,EGAN,Software (System & Application)
+1023731,EGHT,Software (System & Application)
+49600,EGP,R.E.I.T.
+894627,EGY,Oil/Gas (Production and Exploration)
+785161,EHC,Hospitals/Healthcare Facilities
+1333493,EHTH,Insurance (General)
+827052,EIX,Power
+1001250,EL,Household Products
+701719,ELA,Retail (Special Lines)
+1840563,ELAB,Household Products
+1739104,ELAN,Drugs (Pharmaceutical)
+1404281,ELDN,Drugs (Biotechnology)
+1600033,ELF,Household Products
+1488917,ELMD,Healthcare Products
+895417,ELS,R.E.I.T.
+1601485,ELTX,Drugs (Biotechnology)
+1708527,ELUT,Drugs (Biotechnology)
+1672619,ELVN,Drugs (Pharmaceutical)
+1872789,EMBC,Healthcare Products
+105634,EME,Engineering/Construction
+31107,EML,Machinery
+915389,EMN,Chemical (Specialty)
+32604,EMR,Electrical Equipment
+1980845,ENGN,Drugs (Biotechnology)
+1420800,ENOV,Healthcare Products
+1463101,ENPH,Semiconductor Equipment
+1632790,ENR,Household Products
+1289308,ENS,Electrical Equipment
+1125376,ENSG,Hospitals/Healthcare Facilities
+1177648,ENTA,Drugs (Biotechnology)
+1101302,ENTG,Semiconductor Equipment
+1638097,ENTX,Drugs (Biotechnology)
+1828318,ENVX,Electrical Equipment
+821189,EOG,Oil/Gas (Production and Exploration)
+1570562,EOLS,Drugs (Pharmaceutical)
+1805077,EOSE,Electrical Equipment
+887396,EP,Oil/Gas (Production and Exploration)
+6955,EPAC,Machinery
+1352010,EPAM,Computer Services
+1096752,EPC,Household Products
+1006655,EPM,Oil/Gas (Production and Exploration)
+1045450,EPR,R.E.I.T.
+1728951,EPRT,R.E.I.T.
+1726126,EPSN,Oil/Gas (Production and Exploration)
+1101239,EQIX,R.E.I.T.
+33213,EQT,Oil/Gas (Production and Exploration)
+1761918,ERAS,Drugs (Biotechnology)
+1421517,ERII,Machinery
+72741,ES,Power
+1877322,ESAB,Machinery
+33488,ESCA,Recreation
+866706,ESE,Machinery
+1590714,ESI,Chemical (Specialty)
+1357971,ESOA,Oilfield Services/Equipment
+33533,ESP,Electrical Equipment
+1541401,ESRT,R.E.I.T.
+920522,ESS,R.E.I.T.
+1688757,ESTA,Healthcare Products
+1707753,ESTC,Software (System & Application)
+896156,ETD,Furniture/Home Furnishings
+1551182,ETN,Electrical Equipment
+1710340,ETON,Drugs (Pharmaceutical)
+65984,ETR,Power
+1370637,ETSY,Retail (General)
+1109116,EVC,Broadcasting
+1853145,EVCM,Software (System & Application)
+1640428,EVER,Software (Entertainment)
+1823652,EVEX,Aerospace/Defense
+1821159,EVGO,Retail (Automotive)
+1628908,EVH,Healthcare Information and Technology
+65312,EVI,Retail (Distributors)
+1805385,EVLV,Electronics (General)
+2044725,EVMN,Drugs (Biotechnology)
+1711269,EVRG,Power
+1099800,EW,Healthcare Products
+1710072,EWTX,Drugs (Pharmaceutical)
+1109357,EXC,Power
+895126,EXE,Oil/Gas (Production and Exploration)
+939767,EXEL,Drugs (Biotechnology)
+1476840,EXFY,Software (System & Application)
+1297989,EXLS,Information Services
+918646,EXP,Construction Supplies
+746515,EXPD,Transportation
+1324424,EXPE,Hotel/Gaming
+851520,EXPO,Business & Consumer Services
+1289490,EXR,R.E.I.T.
+1078271,EXTR,Telecom. Equipment
+1710155,EYE,Retail (Special Lines)
+1314102,EYPT,Drugs (Pharmaceutical)
+37996,F,Auto & Truck
+1210677,FA,Business & Consumer Services
+1539838,FANG,Oil/Gas (Production and Exploration)
+815556,FAST,Retail (Distributors)
+1434316,FATE,Drugs (Biotechnology)
+1519751,FBIN,Building Materials
+1429260,FBIO,Drugs (Biotechnology)
+1958777,FBLG,Drugs (Biotechnology)
+1562528,FBRT,R.E.I.T.
+1937987,FBYD,Business & Consumer Services
+886206,FC,Business & Consumer Services
+886128,FCEL,Electrical Equipment
+887936,FCN,Business & Consumer Services
+1650132,FCPT,R.E.I.T.
+831259,FCX,Metals & Mining
+1650648,FDMT,Drugs (Biotechnology)
+1048911,FDX,Transportation
+1031296,FE,Power
+1888654,FEAM,Metals & Mining
+39020,FEIM,Electronics (General)
+38725,FELE,Machinery
+1211583,FENC,Drugs (Biotechnology)
+2011641,FERG,Retail (Distributors)
+1401257,FET,Oilfield Services/Equipment
+1337298,FF,Oilfield Services/Equipment
+1805521,FFAI,Auto & Truck
+1048695,FFIV,Telecom. Equipment
+1822462,FHTX,Drugs (Biotechnology)
+814547,FICO,Software (System & Application)
+1579878,FIG,Software (System & Application)
+1846576,FIGS,Apparel
+1177609,FIVE,Retail (Special Lines)
+1288847,FIVN,Software (System & Application)
+1035983,FIX,Engineering/Construction
+69891,FIZZ,Beverage (Soft)
+866374,FLEX,Electronics (General)
+1674930,FLGT,Healthcare Support Services
+891482,FLL,Hotel/Gaming
+1868941,FLNC,Electrical Equipment
+1128928,FLO,Food Processing
+2035149,FLOC,Oilfield Services/Equipment
+1124198,FLR,Engineering/Construction
+30625,FLS,Machinery
+1635327,FLUT,Hotel/Gaming
+1084869,FLWS,Retail (Special Lines)
+37472,FLXS,Furniture/Home Furnishings
+1860160,FLY,Aerospace/Defense
+37785,FMC,Chemical (Specialty)
+1408710,FN,Electronics (General)
+1507079,FND,Retail (Building Supply)
+1704711,FNKO,Recreation
+1406587,FOR,Real Estate (Development)
+1039399,FORM,Semiconductor Equipment
+1023313,FORR,Business & Consumer Services
+883569,FOSL,Apparel
+1754301,FOXA,Broadcasting
+1424929,FOXF,Auto Parts
+1574197,FPH,Real Estate (General/Diversified)
+1591670,FPI,R.E.I.T.
+921825,FR,R.E.I.T.
+39092,FRD,Steel
+2071778,FRMI,R.E.I.T.
+1800667,FROG,Software (System & Application)
+844059,FRPH,Real Estate (Operations & Services)
+1611647,FRPT,Food Processing
+1544522,FRSH,Software (System & Application)
+34903,FRT,Retail (REITs)
+1274494,FSLR,Semiconductor
+1517413,FSLY,Software (Internet)
+1031316,FSP,R.E.I.T.
+277509,FSS,Construction Supplies
+352825,FSTR,Machinery
+1590364,FTAI,Retail (Distributors)
+1727263,FTDR,Business & Consumer Services
+846913,FTEK,Environmental & Waste Services
+1681459,FTI,Oilfield Services/Equipment
+928054,FTK,Chemical (Specialty)
+1374328,FTLF,Household Products
+1262039,FTNT,Software (System & Application)
+1965040,FTRE,Healthcare Information and Technology
+1659166,FTV,Machinery
+1484769,FUBO,Software (Entertainment)
+39368,FUL,Chemical (Specialty)
+1999001,FUN,Recreation
+1988494,FVR,Retail (REITs)
+912728,FWRD,Transportation
+1789940,FWRG,Restaurant/Dining
+1398659,G,Information Services
+1089872,GAIA,Entertainment
+1133416,GALT,Drugs (Biotechnology)
+1819411,GANX,Drugs (Biotechnology)
+39911,GAP,Retail (Special Lines)
+40211,GATX,Retail (Distributors)
+923120,GBX,Construction Supplies
+18498,GCO,Retail (Special Lines)
+1857816,GCT,Retail (Distributors)
+1851961,GCTS,Semiconductor
+40533,GD,Aerospace/Defense
+1641398,GDC,Advertising
+1609711,GDDY,Software (Internet)
+1809519,GDRX,Healthcare Information and Technology
+1743725,GDYN,Computer Services
+43920,GEF,Packaging & Container
+1932393,GEHC,Healthcare Products
+849399,GEN,Software (System & Application)
+64472,GENC,Machinery
+1891856,GENK,Restaurant/Dining
+923796,GEO,Business & Consumer Services
+1001115,GEOS,Oilfield Services/Equipment
+886744,GERN,Drugs (Biotechnology)
+1996810,GEV,Electrical Equipment
+1392380,GEVO,Oilfield Services/Equipment
+50725,GFF,Building Materials
+42888,GGG,Machinery
+1576280,GH,Healthcare Support Services
+104889,GHC,Education
+716314,GHM,Machinery
+945114,GIC,Retail (Distributors)
+1760233,GIFT,Software (Entertainment)
+821002,GIII,Apparel
+882095,GILD,Drugs (Biotechnology)
+40704,GIS,Food Processing
+1192448,GKOS,Healthcare Products
+2069785,GLOO,Software (System & Application)
+1575965,GLPI,R.E.I.T.
+1799788,GLSI,Drugs (Biotechnology)
+1826457,GLUE,Drugs (Biotechnology)
+24741,GLW,Electronics (General)
+1467858,GM,Auto & Truck
+1326380,GME,Retail (Special Lines)
+1237831,GMED,Healthcare Products
+1528356,GNE,Power
+1326200,GNK,Shipbuilding & Marine
+1526113,GNL,R.E.I.T.
+1231457,GNLX,Drugs (Biotechnology)
+1474735,GNRC,Electrical Equipment
+924383,GNSS,Telecom. Equipment
+355811,GNTX,Auto Parts
+1771515,GO,Retail (Grocery and Food)
+1983736,GOAI,Advertising
+1537054,GOGO,Telecom (Wireless)
+1591588,GOLD,Retail (Distributors)
+1672013,GOLF,Recreation
+1234006,GOOD,R.E.I.T.
+1652044,GOOGL,Software (Entertainment)
+1728117,GOSS,Drugs (Biotechnology)
+40987,GPC,Retail (Distributors)
+1031203,GPI,Retail (Automotive)
+1408075,GPK,Packaging & Container
+874499,GPOR,Oil/Gas (Production and Exploration)
+1309402,GPRE,Oilfield Services/Equipment
+1500435,GPRO,Electronics (Consumer & Office)
+1699031,GRAL,Drugs (Biotechnology)
+1373670,GRBK,Homebuilding
+42682,GRC,Machinery
+1802255,GRDN,Healthcare Support Services
+1121788,GRMN,Electronics (Consumer & Office)
+1820144,GRND,Software (Entertainment)
+1928446,GRNT,Oil/Gas (Production and Exploration)
+1841761,GROV,Retail (Special Lines)
+1490281,GRPN,Retail (General)
+1604868,GRWG,Retail (Building Supply)
+1366868,GSAT,Telecom. Services
+1726978,GSHD,Insurance (General)
+1126741,GSIT,Semiconductor
+1273441,GTE,Oil/Gas (Production and Exploration)
+1718512,GTES,Machinery
+1653482,GTLB,Software (System & Application)
+1794515,GTM,Software (Entertainment)
+43196,GTN,Broadcasting
+1735707,GTX,Auto Parts
+1052752,GTY,Retail (REITs)
+1572616,GUTS,Healthcare Products
+861459,GVA,Engineering/Construction
+1528396,GWRE,Software (System & Application)
+1434728,GWRS,Utility (Water)
+277135,GWW,Retail (Distributors)
+1895618,GXAI,Entertainment
+1852244,GXO,Transportation
+1124105,GYRE,Drugs (Biotechnology)
+1468174,H,Hotel/Gaming
+313143,HAE,Healthcare Products
+910406,HAIN,Food Processing
+45012,HAL,Oilfield Services/Equipment
+1159036,HALO,Drugs (Biotechnology)
+46080,HAS,Recreation
+1834622,HAYW,Building Materials
+1709164,HBB,Furniture/Home Furnishings
+1123494,HBIO,Healthcare Information and Technology
+860730,HCA,Hospitals/Healthcare Facilities
+1636422,HCAT,Healthcare Information and Technology
+1691303,HCC,Steel
+1057379,HCKT,Computer Services
+731012,HCSG,Business & Consumer Services
+354950,HD,Retail (Building Supply)
+925528,HDSN,Retail (Distributors)
+354707,HE,Power
+46619,HEI,Aerospace/Defense
+916789,HELE,Furniture/Home Furnishings
+1789832,HESM,Oil/Gas Distribution
+1680873,HFFG,Food Wholesalers
+1674168,HGV,Hotel/Gaming
+1981792,HHH,Real Estate (Development)
+45919,HHS,Advertising
+1501585,HII,Aerospace/Defense
+1773751,HIMS,Healthcare Support Services
+921082,HIW,R.E.I.T.
+719413,HL,Precious Metals
+1180262,HLF,Household Products
+1024795,HLIO,Machinery
+851310,HLIT,Telecom. Equipment
+1822928,HLLY,Auto Parts
+1822492,HLMN,Machinery
+1585689,HLT,Hotel/Gaming
+1673743,HNGE,Healthcare Support Services
+48287,HNI,Office Equipment & Services
+788965,HNRG,Power
+1530979,HNST,Household Products
+1077688,HOFT,Furniture/Home Furnishings
+793952,HOG,Auto & Truck
+773840,HON,Diversified
+1874875,HOUR,Retail (General)
+357294,HOV,Homebuilding
+1785530,HOWL,Drugs (Biotechnology)
+46765,HP,Oil/Gas (Production and Exploration)
+1645590,HPE,Computers/Peripherals
+1792849,HPK,Oil/Gas (Production and Exploration)
+1482512,HPP,R.E.I.T.
+47217,HPQ,Computers/Peripherals
+1140102,HQI,Business & Consumer Services
+1428336,HQY,Healthcare Support Services
+1360604,HR,R.E.I.T.
+12659,HRB,Business & Consumer Services
+1364479,HRI,Retail (Distributors)
+48465,HRL,Food Processing
+1802665,HRMY,Drugs (Pharmaceutical)
+1360214,HROW,Drugs (Pharmaceutical)
+818033,HRTX,Drugs (Biotechnology)
+1000228,HSIC,Healthcare Support Services
+1070750,HST,R.E.I.T.
+1095565,HSTM,Healthcare Information and Technology
+47111,HSY,Food Processing
+1464521,HTFL,Healthcare Information and Technology
+799233,HTLD,Trucking
+766829,HTO,Utility (Water)
+1657853,HTZ,Transportation
+48898,HUBB,Electrical Equipment
+1404655,HUBS,Software (System & Application)
+1818382,HUMA,Drugs (Biotechnology)
+1498382,HURA,Drugs (Biotechnology)
+315374,HURC,Machinery
+1289848,HURN,Business & Consumer Services
+216085,HVT,Retail (Building Supply)
+46250,HWKN,Chemical (Basic)
+4281,HWM,Aerospace/Defense
+717605,HXL,Aerospace/Defense
+1173514,HY,Machinery
+1759631,HYLN,Electrical Equipment
+1718405,HYMC,Precious Metals
+1833769,HYPR,Healthcare Products
+917520,IART,Healthcare Products
+1720420,IBEX,Information Services
+1420720,IBIO,Drugs (Biotechnology)
+51143,IBM,Computer Services
+1580905,IBP,Homebuilding
+1326110,IBRX,Drugs (Biotechnology)
+1538379,IBTA,Advertising
+811641,ICCC,Drugs (Biotechnology)
+1362004,ICFI,Business & Consumer Services
+1652535,ICHR,Semiconductor Equipment
+883984,ICUI,Healthcare Products
+1057877,IDA,Power
+1405495,IDCC,Software (System & Application)
+1040896,IDN,Software (System & Application)
+1030192,IDR,Metals & Mining
+1005731,IDT,Telecom. Services
+874716,IDXX,Healthcare Products
+1676725,IDYA,Drugs (Biotechnology)
+1879016,IE,Metals & Mining
+813762,IEP,Diversified
+1048268,IESC,Engineering/Construction
+832101,IEX,Machinery
+51253,IFF,Chemical (Specialty)
+1400891,IHRT,Broadcasting
+1371489,III,Computer Services
+764401,IIIN,Building Materials
+1728688,IIIV,Software (System & Application)
+1677576,IIPR,R.E.I.T.
+1750149,IKT,Drugs (Biotechnology)
+1110803,ILMN,Healthcare Information and Technology
+1717307,ILPT,R.E.I.T.
+1835579,IMA,Drugs (Pharmaceutical)
+921582,IMAX,Entertainment
+1058811,IMMR,Computers/Peripherals
+1472012,IMNM,Drugs (Biotechnology)
+1790340,IMRX,Drugs (Biotechnology)
+2019804,IMSR,Engineering/Construction
+1280776,IMUX,Drugs (Biotechnology)
+1764013,IMVT,Drugs (Biotechnology)
+2007919,INBX,Drugs (Biotechnology)
+879169,INCY,Drugs (Biotechnology)
+1841925,INDI,Semiconductor
+1337013,INFU,Healthcare Support Services
+1897762,INGM,Computer Services
+1294133,INGN,Healthcare Products
+1046257,INGR,Farming/Agriculture
+1711754,INMB,Drugs (Biotechnology)
+1497645,INN,R.E.I.T.
+1834376,INNV,Healthcare Support Services
+1055726,INO,Drugs (Biotechnology)
+903651,INOD,Business & Consumer Services
+2029118,INR,Oil/Gas (Production and Exploration)
+1615063,INSE,Hotel/Gaming
+1022652,INSG,Telecom. Equipment
+1104506,INSM,Drugs (Biotechnology)
+1609550,INSP,Healthcare Products
+1679049,INSW,Oil/Gas Distribution
+1565687,INTA,Software (System & Application)
+50863,INTC,Semiconductor
+1036262,INTT,Semiconductor Equipment
+896878,INTU,Software (System & Application)
+829323,INUV,Software (System & Application)
+1080014,INVA,Drugs (Pharmaceutical)
+1036044,INVE,Electronics (General)
+1687229,INVH,R.E.I.T.
+1042893,INVX,Oilfield Services/Equipment
+1824920,IONQ,Computers/Peripherals
+874015,IONS,Drugs (Biotechnology)
+1054905,IOSP,Chemical (Specialty)
+1642896,IOT,Software (System & Application)
+1425205,IOVA,Drugs (Biotechnology)
+51434,IP,Packaging & Container
+822663,IPAR,Household Products
+1111928,IPGP,Electronics (General)
+1421461,IPI,Chemical (Specialty)
+1850119,IPSC,Drugs (Biotechnology)
+1507957,IPWR,Electrical Equipment
+1478242,IQV,Healthcare Information and Technology
+1699150,IR,Machinery
+1228627,IRD,Drugs (Biotechnology)
+1418819,IRDM,Telecom. Services
+1020569,IRM,R.E.I.T.
+1325618,IRMD,Healthcare Products
+1816736,IRON,Drugs (Biotechnology)
+1466085,IRT,R.E.I.T.
+1388658,IRTC,Healthcare Products
+1446847,IRWD,Drugs (Biotechnology)
+1948455,ISPR,Tobacco
+1035267,ISRG,Healthcare Products
+749251,IT,Computer Services
+780571,ITRI,Electronics (General)
+216228,ITT,Machinery
+49826,ITW,Machinery
+1307748,IVT,Retail (REITs)
+1832038,IVVD,Drugs (Biotechnology)
+1873875,IXHL,Drugs (Pharmaceutical)
+52988,J,Business & Consumer Services
+807882,JACK,Restaurant/Dining
+1009829,JAKK,Recreation
+1817713,JANX,Drugs (Biotechnology)
+1232524,JAZZ,Drugs (Pharmaceutical)
+1689796,JBGS,R.E.I.T.
+728535,JBHT,Trucking
+1839839,JBI,Building Materials
+1798749,JBIO,Drugs (Biotechnology)
+898293,JBL,Electronics (General)
+1158463,JBLU,Air Transport
+880117,JBSS,Food Processing
+1433660,JBTM,Machinery
+833444,JCI,Building Materials
+1674335,JELD,Building Materials
+1687932,JILL,Retail (Special Lines)
+785956,JJSF,Food Processing
+1037976,JLL,Real Estate (Operations & Services)
+200406,JNJ,Drugs (Pharmaceutical)
+1819848,JOBY,Air Transport
+745308,JOE,Real Estate (General/Diversified)
+788329,JOUT,Recreation
+1788028,JSPR,Drugs (Biotechnology)
+1612630,JYNT,Hospitals/Healthcare Facilities
+886346,KAI,Machinery
+811596,KALU,Metals & Mining
+795266,KBH,Homebuilding
+1357615,KBR,Business & Consumer Services
+1867072,KD,Computer Services
+1853138,KDK,Auto Parts
+1418135,KDP,Beverage (Soft)
+1606757,KE,Electronics (General)
+55529,KEQU,Healthcare Products
+56047,KEX,Shipbuilding & Marine
+1601046,KEYS,Electronics (General)
+930420,KFRC,Business & Consumer Services
+56679,KFY,Business & Consumer Services
+1767042,KGS,Oilfield Services/Equipment
+1637459,KHC,Food Processing
+1425450,KIDS,Healthcare Products
+879101,KIM,Retail (REITs)
+319201,KLAC,Semiconductor Equipment
+1873529,KLC,Education
+56978,KLIC,Semiconductor Equipment
+1754068,KLRS,Drugs (Biotechnology)
+1432133,KLTR,Software (System & Application)
+1738827,KLXE,Oilfield Services/Equipment
+55785,KMB,Household Products
+1506307,KMI,Oil/Gas Distribution
+55242,KMT,Machinery
+1877184,KMTS,Healthcare Products
+1170010,KMX,Retail (Automotive)
+1587523,KN,Electronics (General)
+1955520,KNF,Construction Supplies
+1730430,KNSA,Drugs (Biotechnology)
+1692787,KNTK,Oil/Gas Distribution
+1492691,KNX,Trucking
+21344,KO,Beverage (Soft)
+1468748,KOD,Drugs (Biotechnology)
+31235,KODK,Computers/Peripherals
+1315257,KOP,Chemical (Basic)
+771266,KOPN,Semiconductor
+1509991,KOS,Oil/Gas (Production and Exploration)
+56873,KR,Retail (Grocery and Food)
+1025996,KRC,R.E.I.T.
+1286043,KRG,Retail (REITs)
+704440,KRMD,Healthcare Products
+2040127,KRMN,Aerospace/Defense
+1257640,KRO,Chemical (Basic)
+1664710,KROS,Drugs (Biotechnology)
+1703647,KRRO,Drugs (Biotechnology)
+1758021,KRT,Retail (Distributors)
+1772177,KRUS,Restaurant/Dining
+1711279,KRYS,Drugs (Biotechnology)
+885639,KSS,Retail (General)
+1760965,KTB,Apparel
+1069258,KTOS,Aerospace/Defense
+1662684,KULR,Electrical Equipment
+1422143,KURA,Drugs (Biotechnology)
+1007587,KVHI,Telecom. Equipment
+1835830,KVYO,Software (System & Application)
+81362,KWR,Chemical (Specialty)
+1815442,KYMR,Drugs (Biotechnology)
+1994702,KYTX,Drugs (Biotechnology)
+1023128,LAD,Retail (Automotive)
+798081,LAKE,Apparel
+1090425,LAMR,R.E.I.T.
+1495240,LAND,R.E.I.T.
+1124796,LASR,Electronics (General)
+912766,LAUR,Education
+1625641,LAW,Software (System & Application)
+1694028,LBRT,Oilfield Services/Equipment
+1691082,LBRX,Drugs (Pharmaceutical)
+1811210,LCID,Auto & Truck
+763744,LCII,Auto Parts
+876343,LCTX,Drugs (Biotechnology)
+874396,LCUT,Household Products
+1336920,LDOS,Business & Consumer Services
+799288,LE,Retail (Special Lines)
+842162,LEA,Auto Parts
+59527,LECO,Machinery
+58361,LEE,Publishing & Newspapers
+1436208,LEGH,Homebuilding
+920760,LEN,Homebuilding
+1815776,LENZ,Drugs (Pharmaceutical)
+1065059,LEU,Coal & Related Energy
+94845,LEVI,Apparel
+1005286,LFCR,Healthcare Information and Technology
+948320,LFMD,Healthcare Information and Technology
+1845257,LFST,Healthcare Support Services
+889331,LFUS,Electronics (General)
+849146,LFVN,Household Products
+1836754,LGCY,Education
+1580670,LGIH,Homebuilding
+2052568,LGN,Engineering/Construction
+886163,LGND,Drugs (Pharmaceutical)
+920148,LH,Healthcare Support Services
+202058,LHX,Aerospace/Defense
+1069202,LII,Building Materials
+1712184,LILA,Telecom. Services
+1971387,LIMN,Drugs (Biotechnology)
+1707925,LIN,Chemical (Specialty)
+1286613,LINC,Education
+1512499,LIND,Hotel/Gaming
+1868159,LINE,R.E.I.T.
+2052959,LION,Entertainment
+1633978,LITE,Telecom. Equipment
+1639691,LIVN,Healthcare Products
+1065696,LKQ,Retail (Distributors)
+59478,LLY,Drugs (Pharmaceutical)
+1158895,LMAT,Healthcare Products
+1606163,LMB,Engineering/Construction
+1342423,LMNR,Farming/Agriculture
+936468,LMT,Aerospace/Defense
+3570,LNG,Oil/Gas Distribution
+836157,LNN,Farming/Agriculture
+1320350,LNSR,Healthcare Products
+352541,LNT,Power
+1521036,LNTH,Healthcare Products
+1843724,LNZA,Environmental & Waste Services
+2000178,LOAR,Aerospace/Defense
+1606366,LOCO,Restaurant/Dining
+1120970,LODE,Oilfield Services/Equipment
+1434588,LOPE,Education
+1701758,LOVE,Furniture/Home Furnishings
+60667,LOW,Retail (Building Supply)
+1596993,LPG,Oil/Gas Distribution
+889971,LPTH,Electronics (General)
+60519,LPX,Paper/Forest Products
+1819576,LQDA,Drugs (Pharmaceutical)
+1235468,LQDT,Business & Consumer Services
+707549,LRCX,Semiconductor Equipment
+1374690,LRMR,Drugs (Biotechnology)
+1157408,LRN,Education
+855658,LSCC,Semiconductor
+1650696,LSF,Food Processing
+853816,LSTR,Trucking
+1084554,LTBR,Coal & Related Energy
+887905,LTC,R.E.I.T.
+1869198,LTH,Recreation
+1114925,LTRX,Telecom. Equipment
+1799011,LUCD,Healthcare Products
+1840572,LUCK,Recreation
+1397187,LULU,Apparel
+18926,LUMN,Telecom. Services
+1127537,LUNG,Healthcare Products
+1844452,LUNR,Aerospace/Defense
+92380,LUV,Air Transport
+1491419,LVO,Entertainment
+1300514,LVS,Hotel/Gaming
+1898795,LVWR,Auto & Truck
+1679273,LW,Food Processing
+814586,LWAY,Food Processing
+1325964,LWLG,Electronics (General)
+1907108,LXEO,Drugs (Biotechnology)
+1062822,LXRX,Drugs (Pharmaceutical)
+1489393,LYB,Chemical (Basic)
+1806952,LYEL,Drugs (Biotechnology)
+1759509,LYFT,Transportation
+763532,LYTS,Electrical Equipment
+1335258,LYV,Entertainment
+1286139,LZ,Business & Consumer Services
+57131,LZB,Furniture/Home Furnishings
+794367,M,Retail (General)
+912595,MAA,R.E.I.T.
+912242,MAC,Retail (REITs)
+41719,MAGN,Paper/Forest Products
+1878313,MAIA,Drugs (Biotechnology)
+1520358,MAMA,Food Processing
+871763,MAN,Business & Consumer Services
+1056696,MANH,Software (System & Application)
+1048286,MAR,Hotel/Gaming
+62996,MAS,Building Materials
+1555279,MASS,Electronics (General)
+63276,MAT,Recreation
+1000623,MATV,Chemical (Basic)
+63296,MATW,Business & Consumer Services
+3453,MATX,Shipbuilding & Marine
+1818383,MAX,Software (Entertainment)
+1842295,MAZE,Drugs (Pharmaceutical)
+1941365,MBC,Building Materials
+1910139,MBLY,Auto Parts
+883975,MBOT,Healthcare Products
+1590976,MBUU,Recreation
+1776111,MBX,Drugs (Pharmaceutical)
+63908,MCD,Restaurant/Dining
+1638290,MCFT,Recreation
+827054,MCHP,Semiconductor
+1224133,MCHX,Advertising
+927653,MCK,Healthcare Support Services
+1609809,MCRB,Drugs (Biotechnology)
+907242,MCRI,Hotel/Gaming
+62234,MCS,Entertainment
+893949,MD,Healthcare Support Services
+1833498,MDAI,Healthcare Products
+1441816,MDB,Software (Internet)
+1157601,MDGL,Drugs (Biotechnology)
+2046386,MDLN,Healthcare Products
+1103982,MDLZ,Food Processing
+1613103,MDT,Healthcare Products
+67716,MDU,Power
+1376339,MDXG,Drugs (Biotechnology)
+1766368,MEC,Machinery
+910329,MED,Household Products
+1668397,MEDP,Healthcare Information and Technology
+65270,MEI,Electronics (General)
+1099590,MELI,Retail (General)
+1326801,META,Software (Entertainment)
+1687187,METC,Steel
+1436126,MG,Business & Consumer Services
+1161728,MGEE,Power
+789570,MGM,Hotel/Gaming
+1595974,MGNI,Advertising
+1125345,MGNX,Drugs (Biotechnology)
+752714,MGRC,Retail (Distributors)
+1735438,MGTX,Drugs (Biotechnology)
+1785279,MGX,Drugs (Biotechnology)
+1698990,MGY,Oil/Gas (Production and Exploration)
+1951070,MH,Education
+1437226,MHH,Business & Consumer Services
+851968,MHK,Furniture/Home Furnishings
+799292,MHO,Homebuilding
+769520,MIDD,Machinery
+926423,MIND,Oilfield Services/Equipment
+1809987,MIR,Electronics (General)
+1904286,MIRA,Drugs (Pharmaceutical)
+1759425,MIRM,Drugs (Biotechnology)
+1408443,MIST,Drugs (Pharmaceutical)
+807863,MITK,Software (System & Application)
+63754,MKC,Food Processing
+1049502,MKSI,Semiconductor Equipment
+724004,MLAB,Healthcare Information and Technology
+89439,MLI,Machinery
+66382,MLKN,Office Equipment & Services
+916076,MLM,Construction Supplies
+63330,MLP,Real Estate (Operations & Services)
+924822,MLR,Construction Supplies
+855683,MLSS,Healthcare Products
+1821586,MLTX,Drugs (Biotechnology)
+1933414,MLYS,Drugs (Biotechnology)
+1578732,MMI,Real Estate (Operations & Services)
+66740,MMM,Diversified
+1032220,MMS,Information Services
+856982,MMSI,Healthcare Products
+899460,MNKD,Drugs (Biotechnology)
+1226616,MNOV,Drugs (Biotechnology)
+1645469,MNPR,Drugs (Biotechnology)
+1980088,MNR,Oil/Gas (Production and Exploration)
+876427,MNRO,Retail (Automotive)
+865752,MNST,Beverage (Soft)
+1826600,MNTK,Green & Renewable Energy
+1891027,MNTN,Advertising
+764180,MO,Tobacco
+67347,MOD,Building Materials
+1074871,MODD,Healthcare Products
+67887,MOG-A,Aerospace/Defense
+1285785,MOS,Chemical (Specialty)
+72573,MOV,Apparel
+1801368,MP,Metals & Mining
+918251,MPAA,Auto Parts
+1510295,MPC,Oilfield Services/Equipment
+1770069,MPLT,Drugs (Biotechnology)
+1902314,MPTI,Electronics (General)
+1280452,MPWR,Semiconductor
+1438423,MRAM,Semiconductor
+1049521,MRCY,Aerospace/Defense
+310158,MRK,Drugs (Pharmaceutical)
+1682852,MRNA,Drugs (Biotechnology)
+2017206,MRP,R.E.I.T.
+799167,MRTN,Trucking
+1823239,MRVI,Healthcare Information and Technology
+1835632,MRVL,Semiconductor
+66570,MSA,Office Equipment & Services
+65172,MSB,Steel
+66004,MSEX,Utility (Water)
+789019,MSFT,Software (System & Application)
+1952073,MSGE,Entertainment
+68505,MSI,Telecom. Equipment
+1003078,MSM,Retail (Distributors)
+891103,MTCH,Software (Entertainment)
+1037646,MTD,Healthcare Information and Technology
+1520006,MTDR,Oil/Gas (Production and Exploration)
+833079,MTH,Homebuilding
+812011,MTN,Recreation
+1582554,MTNB,Drugs (Biotechnology)
+1104657,MTRN,Metals & Mining
+866273,MTRX,Engineering/Construction
+1493594,MTSI,Semiconductor
+1598428,MTUS,Steel
+61986,MTW,Construction Supplies
+891014,MTX,Chemical (Specialty)
+15615,MTZ,Engineering/Construction
+723125,MU,Semiconductor
+717423,MUR,Oil/Gas (Production and Exploration)
+1573516,MUSA,Retail (Automotive)
+314203,MUX,Precious Metals
+65770,MVIS,Electronics (General)
+1760689,MVST,Construction Supplies
+1350593,MWA,Machinery
+1325702,MX,Semiconductor
+1287098,MXCT,Healthcare Information and Technology
+1288469,MXL,Semiconductor
+69488,MYE,Packaging & Container
+899923,MYGN,Drugs (Biotechnology)
+1369290,MYO,Healthcare Products
+1823878,MYPS,Entertainment
+700923,MYRG,Engineering/Construction
+57515,MZTI,Food Processing
+1834488,NABL,Software (System & Application)
+1386570,NAGE,Healthcare Information and Technology
+1936258,NAMS,Drugs (Biotechnology)
+275053,NATR,Household Products
+1808805,NAUT,Healthcare Information and Technology
+1639723,NAVN,Hotel/Gaming
+1512228,NB,Metals & Mining
+914475,NBIX,Drugs (Biotechnology)
+1163739,NBR,Oil/Gas (Production and Exploration)
+789933,NC,Coal & Related Energy
+1513761,NCLH,Hotel/Gaming
+1377630,NCMI,Advertising
+1902733,NCNO,Software (System & Application)
+1275158,NDLS,Restaurant/Dining
+72331,NDSN,Machinery
+1895262,NE,Oil/Gas (Production and Exploration)
+753308,NEE,Power
+1164727,NEM,Precious Metals
+1077183,NEO,Healthcare Support Services
+711377,NEOG,Healthcare Products
+87050,NEON,Electronics (General)
+1748137,NEOV,Electrical Equipment
+1698514,NESR,Oilfield Services/Equipment
+1477333,NET,Software (Internet)
+1282637,NEU,Chemical (Specialty)
+1612720,NEXT,Oil/Gas Distribution
+1749723,NFE,Oil/Gas Distribution
+70145,NFG,Power
+1065280,NFLX,Entertainment
+1404644,NGNE,Drugs (Biotechnology)
+1084991,NGS,Oilfield Services/Equipment
+1547459,NGVC,Retail (Grocery and Food)
+1653477,NGVT,Chemical (Specialty)
+1047335,NHC,Hospitals/Healthcare Facilities
+877860,NHI,R.E.I.T.
+912061,NHTC,Household Products
+1111711,NI,Utility (General)
+1532286,NINE,Oilfield Services/Equipment
+2054696,NIQ,Advertising
+356309,NJR,Power
+320187,NKE,Shoe
+906709,NKTR,Drugs (Pharmaceutical)
+1787400,NKTX,Drugs (Biotechnology)
+72162,NL,Office Equipment & Services
+1952976,NLOP,R.E.I.T.
+1282631,NLST,Electronics (General)
+2026478,NMAX,Broadcasting
+1885522,NMRA,Drugs (Pharmaceutical)
+1690680,NMRK,Real Estate (Operations & Services)
+1865631,NN,Software (System & Application)
+918541,NNBR,Machinery
+1923891,NNE,Electrical Equipment
+751364,NNN,Retail (REITs)
+1133421,NOC,Aerospace/Defense
+1104485,NOG,Oil/Gas (Production and Exploration)
+1021860,NOV,Oilfield Services/Equipment
+1076930,NOVT,Electronics (General)
+1373715,NOW,Software (System & Application)
+1528287,NPCE,Healthcare Products
+80172,NPK,Aerospace/Defense
+71829,NPKI,Retail (Distributors)
+1164863,NPO,Machinery
+1845437,NPWR,Electrical Equipment
+70487,NRC,Healthcare Support Services
+1819404,NRDY,Education
+1013871,NRG,Power
+1828536,NRGV,Electrical Equipment
+1549595,NRIX,Drugs (Biotechnology)
+1719406,NRXP,Drugs (Pharmaceutical)
+932696,NSIT,Computer Services
+1000753,NSP,Business & Consumer Services
+1433607,NSPR,Healthcare Products
+69633,NSSC,Electronics (General)
+1002047,NTAP,Computers/Peripherals
+1078075,NTCT,Telecom. Equipment
+1122904,NTGR,Telecom. Equipment
+1979414,NTHI,Drugs (Pharmaceutical)
+875582,NTIC,Chemical (Specialty)
+1652130,NTLA,Drugs (Biotechnology)
+1618732,NTNX,Software (System & Application)
+1604821,NTRA,Drugs (Biotechnology)
+2063196,NTSK,Software (System & Application)
+1798100,NTST,Retail (REITs)
+73309,NUE,Steel
+1021561,NUS,Household Products
+1479681,NUTX,Hospitals/Healthcare Facilities
+1811063,NUVB,Drugs (Pharmaceutical)
+1000694,NVAX,Drugs (Biotechnology)
+1645113,NVCR,Healthcare Products
+1875558,NVCT,Drugs (Biotechnology)
+1045810,NVDA,Semiconductor
+724910,NVEC,Semiconductor
+1661053,NVNO,Healthcare Products
+906163,NVR,Homebuilding
+1757073,NVST,Healthcare Products
+1720635,NVT,Electrical Equipment
+1821769,NVTS,Semiconductor
+814453,NWL,Household Products
+1733998,NWN,Power
+1001385,NWPX,Engineering/Construction
+1564708,NWSA,Publishing & Newspapers
+1423221,NX,Building Materials
+1846069,NXDR,Software (Entertainment)
+1356115,NXDT,R.E.I.T.
+1413447,NXPI,Semiconductor
+1620393,NXRT,R.E.I.T.
+1142417,NXST,Broadcasting
+1852131,NXT,Electrical Equipment
+1784970,NXTT,Software (System & Application)
+71691,NYT,Publishing & Newspapers
+726728,O,Retail (REITs)
+1846253,OABI,Healthcare Information and Technology
+1814114,OBIO,Healthcare Products
+1370946,OC,Building Materials
+1372299,OCGN,Drugs (Biotechnology)
+1393434,OCUL,Drugs (Pharmaceutical)
+74046,ODC,Household Products
+878927,ODFL,Trucking
+1609804,OEC,Chemical (Basic)
+884624,OFIX,Healthcare Products
+1317945,OFLX,Machinery
+1021635,OGE,Power
+1821825,OGN,Drugs (Pharmaceutical)
+1587732,OGS,Power
+888491,OHI,R.E.I.T.
+812074,OI,Packaging & Container
+73756,OII,Oilfield Services/Equipment
+1121484,OIS,Oilfield Services/Equipment
+1039684,OKE,Oil/Gas Distribution
+1849056,OKLO,Power
+1660134,OKTA,Software (Internet)
+1637715,OKUR,Drugs (Biotechnology)
+1005284,OLED,Semiconductor
+1639300,OLLI,Retail (General)
+1750284,OLMA,Drugs (Biotechnology)
+74303,OLN,Chemical (Basic)
+712770,OLP,R.E.I.T.
+1484612,OM,Healthcare Products
+29989,OMC,Advertising
+926326,OMCL,Healthcare Products
+1611115,OMDA,Healthcare Support Services
+1285819,OMER,Drugs (Pharmaceutical)
+1097864,ON,Semiconductor
+1129928,ONCY,Drugs (Biotechnology)
+1646188,ONDS,Telecom. Equipment
+1772921,ONEW,Retail (Automotive)
+1873923,ONL,R.E.I.T.
+704532,ONTO,Semiconductor Equipment
+1327688,OOMA,Software (System & Application)
+1825024,OPAD,Real Estate (Operations & Services)
+1842279,OPAL,Oilfield Services/Equipment
+1014739,OPCH,Healthcare Support Services
+1801169,OPEN,Real Estate (Operations & Services)
+944809,OPK,Healthcare Support Services
+1395942,OPLN,Business & Consumer Services
+1448431,OPRX,Healthcare Information and Technology
+1702780,OPTU,Cable TV
+1866816,OPTX,Electronics (General)
+1397016,OPXS,Aerospace/Defense
+1296445,ORA,Green & Renewable Energy
+1341439,ORCL,Software (System & Application)
+1661181,ORGO,Drugs (Biotechnology)
+1796280,ORIC,Drugs (Biotechnology)
+907654,ORKA,Drugs (Biotechnology)
+898173,ORLY,Retail (Automotive)
+1176309,ORMP,Drugs (Pharmaceutical)
+1402829,ORN,Engineering/Construction
+1039065,OSIS,Electronics (General)
+775158,OSK,Construction Supplies
+1044777,OSPN,Software (System & Application)
+1394056,OSS,Computers/Peripherals
+1116463,OSUR,Healthcare Products
+1758488,OSW,Business & Consumer Services
+1002638,OTEX,Software (System & Application)
+1781335,OTIS,Machinery
+1649989,OTLK,Drugs (Biotechnology)
+1466593,OTTR,Power
+1816581,OUST,Electronics (General)
+1579877,OUT,R.E.I.T.
+1792580,OVV,Oil/Gas (Production and Exploration)
+1816708,OWLT,Healthcare Products
+75288,OXM,Apparel
+1807046,OZ,Real Estate (Operations & Services)
+1299130,PACB,Healthcare Information and Technology
+1712463,PACK,Packaging & Container
+2001184,PACS,Hospitals/Healthcare Facilities
+1019849,PAG,Retail (Automotive)
+1069899,PAHC,Drugs (Pharmaceutical)
+1998768,PAL,Trucking
+798287,PAMT,Trucking
+1606909,PANL,Shipbuilding & Marine
+1327567,PANW,Software (System & Application)
+708821,PAR,Software (System & Application)
+821483,PARR,Oilfield Services/Equipment
+1734722,PATH,Software (System & Application)
+76605,PATK,Auto Parts
+1590955,PAYC,Business & Consumer Services
+723531,PAYX,Business & Consumer Services
+1534504,PBF,Oilfield Services/Equipment
+1295947,PBH,Drugs (Pharmaceutical)
+78814,PBI,Office Equipment & Services
+1401667,PBYI,Drugs (Biotechnology)
+75362,PCAR,Construction Supplies
+1004980,PCG,Power
+1611052,PCOR,Software (System & Application)
+1830033,PCT,Chemical (Basic)
+1591698,PCTY,Business & Consumer Services
+1649094,PCVX,Drugs (Biotechnology)
+276720,PCYO,Utility (Water)
+1568100,PD,Software (System & Application)
+788920,PDEX,Healthcare Products
+1120914,PDFS,Semiconductor Equipment
+1042776,PDM,R.E.I.T.
+1472091,PDSB,Drugs (Biotechnology)
+1826681,PDYN,Machinery
+1474098,PEB,R.E.I.T.
+1476204,PECO,Retail (REITs)
+788784,PEG,Utility (General)
+1013857,PEGA,Software (System & Application)
+1321732,PEN,Healthcare Products
+1616533,PENG,Semiconductor
+921738,PENN,Hotel/Gaming
+77476,PEP,Beverage (Soft)
+1835597,PEPG,Drugs (Biotechnology)
+891532,PESI,Environmental & Waste Services
+1040130,PETS,Retail (Special Lines)
+2051380,PEW,Retail (Special Lines)
+78003,PFE,Drugs (Pharmaceutical)
+1618673,PFGC,Food Wholesalers
+1859807,PFSA,Healthcare Products
+80424,PG,Household Products
+1356090,PGEN,Drugs (Biotechnology)
+1551306,PGNY,Healthcare Support Services
+76334,PH,Machinery
+1783183,PHAT,Drugs (Pharmaceutical)
+1968915,PHIN,Auto Parts
+822416,PHM,Homebuilding
+1412408,PHR,Healthcare Information and Technology
+1665300,PHUN,Software (System & Application)
+1114995,PI,Semiconductor
+931015,PII,Recreation
+1832511,PIII,Healthcare Support Services
+1786117,PINE,R.E.I.T.
+1506293,PINS,Software (Entertainment)
+1617406,PK,R.E.I.T.
+76267,PKE,Aerospace/Defense
+75677,PKG,Packaging & Container
+76282,PKOH,Machinery
+1836833,PL,Business & Consumer Services
+810136,PLAB,Semiconductor Equipment
+1525769,PLAY,Recreation
+1803914,PLBY,Apparel
+1045609,PLD,R.E.I.T.
+1637207,PLNT,Recreation
+1287213,PLOW,Construction Supplies
+80035,PLPC,Electrical Equipment
+1746473,PLRX,Drugs (Pharmaceutical)
+1625101,PLSE,Healthcare Products
+1828016,PLTK,Entertainment
+1321655,PLTR,Software (System & Application)
+1093691,PLUG,Electrical Equipment
+1022408,PLUS,Computer Services
+1006281,PLX,Drugs (Biotechnology)
+785786,PLXS,Electronics (General)
+1413329,PM,Tobacco
+2030617,PMI,Healthcare Products
+1464423,PMT,R.E.I.T.
+1641614,PMTS,Computers/Peripherals
+1699382,PMVP,Drugs (Biotechnology)
+77360,PNR,Machinery
+56868,PNRG,Oil/Gas (Production and Exploration)
+1766400,PNTG,Healthcare Support Services
+764622,PNW,Power
+1145197,PODD,Healthcare Products
+945841,POOL,Retail (Distributors)
+784977,POR,Power
+1530950,POST,Food Processing
+833640,POWI,Semiconductor
+80420,POWL,Electrical Equipment
+1015383,POWW,Retail (Special Lines)
+802481,PPC,Food Processing
+79879,PPG,Chemical (Specialty)
+914122,PPIH,Machinery
+922224,PPL,Power
+1658566,PR,Oil/Gas (Production and Exploration)
+1689548,PRAX,Drugs (Biotechnology)
+1588978,PRCT,Healthcare Products
+1046568,PRDO,Education
+1585364,PRGO,Drugs (Pharmaceutical)
+876167,PRGS,Software (System & Application)
+1361538,PRIM,Engineering/Construction
+1564902,PRKS,Recreation
+1443669,PRLB,Machinery
+1678660,PRLD,Drugs (Biotechnology)
+1880319,PRM,Chemical (Specialty)
+2042694,PRMB,Beverage (Soft)
+1894562,PRME,Drugs (Biotechnology)
+1850270,PROK,Drugs (Biotechnology)
+1162896,PROP,Oil/Gas (Production and Exploration)
+1643953,PRPL,Furniture/Home Furnishings
+884219,PRSU,Recreation
+1559053,PRTA,Drugs (Biotechnology)
+1378950,PRTS,Retail (Automotive)
+1759655,PRVA,Healthcare Support Services
+1393311,PSA,R.E.I.T.
+1137091,PSIX,Electrical Equipment
+1041803,PSMT,Retail (General)
+275880,PSN,Business & Consumer Services
+1759774,PSTL,R.E.I.T.
+1534701,PSX,Oilfield Services/Equipment
+857005,PTC,Software (System & Application)
+1070081,PTCT,Drugs (Biotechnology)
+889900,PTEN,Oil/Gas (Production and Exploration)
+1377121,PTGX,Drugs (Biotechnology)
+1871509,PTLO,Restaurant/Dining
+1639825,PTON,Recreation
+1811935,PTRN,Retail (General)
+1422930,PUBM,Advertising
+1680247,PUMP,Oilfield Services/Equipment
+78239,PVH,Apparel
+1583648,PVLA,Drugs (Biotechnology)
+1050915,PWR,Engineering/Construction
+1600222,PXED,Education
+1040161,PXLW,Semiconductor
+1782223,PYXS,Drugs (Biotechnology)
+1629210,PZG,Precious Metals
+901491,PZZA,Restaurant/Dining
+2058873,Q,Semiconductor Equipment
+1907982,QBTS,Software (System & Application)
+804328,QCOM,Semiconductor
+1906324,QDEL,Healthcare Products
+1107843,QLYS,Software (System & Application)
+709283,QMCO,Computers/Peripherals
+1117297,QNST,Software (Entertainment)
+1442236,QRHC,Environmental & Waste Services
+1811414,QS,Auto Parts
+1816431,QSI,Healthcare Information and Technology
+1618756,QSR,Restaurant/Dining
+1503274,QTRX,Healthcare Information and Technology
+1661998,QTTB,Drugs (Biotechnology)
+1410384,QTWO,Software (System & Application)
+1481792,QUAD,Publishing & Newspapers
+1758009,QUBT,Computers/Peripherals
+882508,QUIK,Semiconductor
+1590560,QURE,Drugs (Biotechnology)
+1236275,QXO,Retail (Distributors)
+85961,R,Trucking
+1320854,RAIL,Construction Supplies
+2041385,RAL,Electronics (General)
+1856725,RANI,Drugs (Pharmaceutical)
+2012593,RAPP,Drugs (Pharmaceutical)
+1515673,RARE,Drugs (Biotechnology)
+1046102,RBA,Business & Consumer Services
+1708055,RBBN,Telecom. Equipment
+1324948,RBC,Machinery
+1315098,RBLX,Entertainment
+1943896,RBRK,Software (System & Application)
+748268,RCAT,Electronics (General)
+1762303,RCEL,Drugs (Biotechnology)
+1281895,RCKT,Drugs (Biotechnology)
+895456,RCKY,Shoe
+884887,RCL,Hotel/Gaming
+700841,RCMT,Business & Consumer Services
+1724521,RCUS,Drugs (Biotechnology)
+1713445,RDDT,Software (Entertainment)
+790526,RDNT,Healthcare Support Services
+1596961,RDNW,Retail (Automotive)
+1720116,RDVT,Software (System & Application)
+1819810,RDW,Aerospace/Defense
+1868640,RDZN,Software (System & Application)
+1573221,REAL,Retail (Special Lines)
+910606,REG,Retail (REITs)
+872589,REGN,Drugs (Biotechnology)
+1384195,REI,Oil/Gas (Production and Exploration)
+1697851,REKR,Software (System & Application)
+355948,RELL,Computer Services
+1468327,RENT,Retail (Special Lines)
+1959023,RENX,Real Estate (Development)
+1737953,REPL,Drugs (Biotechnology)
+1001614,REPX,Oil/Gas (Production and Exploration)
+742278,RES,Oilfield Services/Equipment
+744187,REX,Oilfield Services/Equipment
+1571283,REXR,R.E.I.T.
+1786431,REYN,Household Products
+1740332,REZI,Building Materials
+740664,RFIL,Electronics (General)
+1069533,RGCO,Power
+730272,RGEN,Healthcare Information and Technology
+85535,RGLD,Precious Metals
+1590877,RGNX,Drugs (Biotechnology)
+1084765,RGP,Business & Consumer Services
+95029,RGR,Recreation
+716643,RGS,Business & Consumer Services
+1838359,RGTI,Semiconductor
+1528849,RH,Retail (Building Supply)
+315213,RHI,Business & Consumer Services
+1040829,RHP,R.E.I.T.
+935419,RICK,Restaurant/Dining
+1451505,RIG,Oil/Gas (Production and Exploration)
+1034842,RIGL,Drugs (Biotechnology)
+1556593,RITM,R.E.I.T.
+1874178,RIVN,Auto & Truck
+810332,RJET,Air Transport
+1819994,RKLB,Aerospace/Defense
+1037038,RL,Apparel
+1812364,RLAY,Drugs (Biotechnology)
+1171155,RLGT,Transportation
+1511337,RLJ,R.E.I.T.
+1553643,RLMD,Drugs (Pharmaceutical)
+917273,RMBS,Semiconductor
+943819,RMD,Healthcare Products
+1635282,RMNI,Software (System & Application)
+1644378,RMR,Real Estate (General/Diversified)
+1041024,RMTI,Healthcare Products
+1453687,RNAC,Drugs (Biotechnology)
+1384905,RNG,Software (System & Application)
+1699039,RNGR,Oilfield Services/Equipment
+1420565,RNTX,Drugs (Biotechnology)
+1718227,ROAD,Engineering/Construction
+912562,ROCK,Building Materials
+84748,ROG,Electronics (General)
+1635088,ROIV,Drugs (Biotechnology)
+1024478,ROK,Electrical Equipment
+84839,ROL,Environmental & Waste Services
+882835,ROP,Software (System & Application)
+745732,ROST,Retail (Special Lines)
+1560327,RPD,Software (System & Application)
+110621,RPM,Chemical (Specialty)
+1802768,RPRX,Drugs (Pharmaceutical)
+1963685,RR,Machinery
+315852,RRC,Oil/Gas (Production and Exploration)
+1171759,RRGB,Restaurant/Dining
+1653653,RRR,Hotel/Gaming
+82811,RRX,Electrical Equipment
+861884,RS,Steel
+1060391,RSG,Environmental & Waste Services
+1793659,RSI,Hotel/Gaming
+1386301,RSSS,Computer Services
+1824403,RSVR,Entertainment
+101829,RTX,Aerospace/Defense
+1830081,RUM,Software (Entertainment)
+1469367,RUN,Electrical Equipment
+1746618,RVLV,Retail (Special Lines)
+1628171,RVMD,Drugs (Biotechnology)
+31791,RVTY,Healthcare Information and Technology
+1929561,RXO,Trucking
+1601830,RXRX,Drugs (Biotechnology)
+1111485,RXST,Healthcare Products
+1810019,RXT,Software (Internet)
+1597672,RYAM,Chemical (Specialty)
+1849253,RYAN,Insurance (General)
+52827,RYN,R.E.I.T.
+1649904,RYTM,Drugs (Biotechnology)
+1509261,RZLT,Drugs (Biotechnology)
+1583708,S,Software (System & Application)
+1597033,SABR,Hotel/Gaming
+1833214,SABS,Drugs (Biotechnology)
+1095651,SAFE,R.E.I.T.
+1043509,SAH,Retail (Automotive)
+1177702,SAIA,Trucking
+1571123,SAIC,Business & Consumer Services
+2030781,SAIL,Software (System & Application)
+949870,SAM,Beverage (Alcoholic)
+1770121,SANA,Drugs (Biotechnology)
+897723,SANM,Electronics (General)
+2025410,SARO,Aerospace/Defense
+1874315,SATL,Aerospace/Defense
+1034054,SBAC,R.E.I.T.
+1971213,SBGI,Broadcasting
+1368458,SBH,Retail (Special Lines)
+1492298,SBRA,R.E.I.T.
+829224,SBUX,Restaurant/Dining
+1001838,SCCO,Metals & Mining
+866729,SCHL,Publishing & Newspapers
+89089,SCI,Business & Consumer Services
+94049,SCL,Chemical (Specialty)
+1820190,SCLX,Drugs (Pharmaceutical)
+1158172,SCOR,Advertising
+918965,SCSC,Computer Services
+1178253,SCYX,Drugs (Pharmaceutical)
+1349436,SD,Oil/Gas (Production and Exploration)
+1490978,SDGR,Healthcare Information and Technology
+1982518,SDHC,Homebuilding
+1701756,SDOT,Farming/Agriculture
+1737706,SDRL,Oil/Gas (Production and Exploration)
+1856031,SEAT,Entertainment
+88121,SEB,Food Processing
+1419612,SEDG,Semiconductor Equipment
+1726445,SEER,Healthcare Information and Technology
+2009684,SEG,Real Estate (Operations & Services)
+1697500,SEI,Oilfield Services/Equipment
+1031235,SELF,R.E.I.T.
+1616543,SENS,Healthcare Products
+1984086,SEPN,Drugs (Pharmaceutical)
+1534969,SERA,Drugs (Biotechnology)
+1832483,SERV,Restaurant/Dining
+1819142,SES,Electrical Equipment
+1452477,SEVN,R.E.I.T.
+91388,SFD,Food Processing
+1576942,SFIX,Retail (Special Lines)
+1575515,SFM,Retail (Grocery and Food)
+1477815,SG,Restaurant/Dining
+886136,SGA,Broadcasting
+95574,SGC,Apparel
+1531177,SGHT,Healthcare Products
+1206264,SGI,Furniture/Home Furnishings
+1400118,SGMT,Drugs (Biotechnology)
+1638833,SGRY,Hospitals/Healthcare Facilities
+1620533,SHAK,Restaurant/Dining
+1822479,SHC,Healthcare Information and Technology
+354963,SHEN,Telecom. Services
+1831651,SHLS,Electrical Equipment
+1295810,SHO,R.E.I.T.
+913241,SHOO,Shoe
+1594805,SHOP,Software (Internet)
+89800,SHW,Chemical (Specialty)
+1699350,SI,Healthcare Products
+1459839,SIBN,Healthcare Products
+90168,SIF,Aerospace/Defense
+832988,SIG,Retail (Special Lines)
+1010086,SIGA,Drugs (Pharmaceutical)
+2036042,SION,Drugs (Biotechnology)
+908937,SIRI,Cable TV
+1650729,SITE,Retail (Distributors)
+1451809,SITM,Semiconductor
+91419,SJM,Food Processing
+1774675,SKIL,Business & Consumer Services
+1818093,SKIN,Household Products
+899715,SKT,Retail (REITs)
+90896,SKY,Homebuilding
+1516551,SKYE,Drugs (Biotechnology)
+1823587,SKYH,Air Transport
+1812447,SKYQ,Oilfield Services/Equipment
+793733,SKYW,Air Transport
+1598981,SKYX,Electrical Equipment
+1038074,SLAB,Semiconductor
+87347,SLB,Oilfield Services/Equipment
+1707502,SLDB,Drugs (Biotechnology)
+1844862,SLDP,Auto Parts
+1040971,SLG,R.E.I.T.
+849869,SLGN,Packaging & Container
+1883814,SLND,Engineering/Construction
+1794783,SLQT,Insurance (General)
+1390478,SLS,Drugs (Biotechnology)
+1680581,SLTE,Drugs (Pharmaceutical)
+1856485,SLVM,Paper/Forest Products
+893538,SM,Oil/Gas (Production and Exploration)
+1585389,SMA,R.E.I.T.
+2024218,SMC,Oil/Gas Distribution
+1375365,SMCI,Computers/Peripherals
+825542,SMG,Chemical (Specialty)
+1690334,SMHI,Oilfield Services/Equipment
+924719,SMID,Construction Supplies
+1599298,SMMT,Drugs (Biotechnology)
+93389,SMP,Auto Parts
+1702744,SMPL,Food Processing
+1822966,SMR,Electrical Equipment
+1837014,SMRT,Electronics (General)
+948708,SMSI,Software (System & Application)
+88941,SMTC,Semiconductor
+714256,SMTI,Healthcare Products
+1519472,SMXT,Electrical Equipment
+1957132,SN,Furniture/Home Furnishings
+91440,SNA,Machinery
+1564408,SNAP,Software (Entertainment)
+1529628,SND,Oilfield Services/Equipment
+1043000,SNDA,Hospitals/Healthcare Facilities
+2023554,SNDK,Computers/Peripherals
+1692063,SNDR,Trucking
+1395937,SNDX,Drugs (Biotechnology)
+1640147,SNOW,Software (Internet)
+883241,SNPS,Software (System & Application)
+1854270,SNTI,Drugs (Biotechnology)
+1417663,SNWV,Healthcare Products
+1177394,SNX,Computer Services
+92122,SO,Power
+1831481,SOC,Oil/Gas (Production and Exploration)
+2064953,SOLS,Chemical (Specialty)
+1964738,SOLV,Healthcare Products
+91767,SON,Packaging & Container
+1314727,SONO,Electronics (Consumer & Office)
+806172,SOTK,Electronics (General)
+1840856,SOUN,Software (System & Application)
+1490161,SOWG,Food Processing
+109177,SPB,Household Products
+1706946,SPCE,Aerospace/Defense
+1063761,SPG,Retail (REITs)
+1795250,SPHR,Entertainment
+1816017,SPIR,Business & Consumer Services
+1289945,SPOK,Telecom (Wireless)
+1683553,SPRB,Drugs (Biotechnology)
+1701108,SPRO,Drugs (Biotechnology)
+1671858,SPRY,Drugs (Biotechnology)
+1092699,SPSC,Software (System & Application)
+1517375,SPT,Software (System & Application)
+1132105,SPWH,Retail (Special Lines)
+1838987,SPWR,Electrical Equipment
+88205,SPXC,Machinery
+1126956,SR,Power
+1032208,SRE,Utility (General)
+1936224,SRFM,Air Transport
+1628063,SRG,Real Estate (Operations & Services)
+1043337,SRI,Auto Parts
+873303,SRPT,Drugs (Biotechnology)
+1727196,SRRK,Drugs (Biotechnology)
+1779128,SRTA,Healthcare Support Services
+1494891,SRTS,Healthcare Products
+1471727,SRXH,Retail (Special Lines)
+1824893,SRZN,Drugs (Biotechnology)
+920371,SSD,Building Materials
+1676163,SSII,Healthcare Products
+1402436,SSNC,Information Services
+832428,SSP,Broadcasting
+1549346,SSTK,Software (Entertainment)
+1477294,ST,Electrical Equipment
+718937,STAA,Healthcare Products
+1479094,STAG,R.E.I.T.
+1757898,STE,Healthcare Products
+876883,STGW,Advertising
+1953366,STHO,Real Estate (Development)
+1227636,STIM,Healthcare Products
+1399520,STKS,Restaurant/Dining
+1022671,STLD,Steel
+1623526,STOK,Drugs (Biotechnology)
+1013934,STRA,Education
+874238,STRL,Engineering/Construction
+1382101,STRO,Drugs (Biotechnology)
+933034,STRT,Auto Parts
+1782430,STRW,R.E.I.T.
+929351,STRZ,Entertainment
+1680367,STTK,Drugs (Biotechnology)
+1337634,STUB,Entertainment
+1465128,STWD,R.E.I.T.
+1137789,STX,Computers/Peripherals
+1289340,STXS,Healthcare Products
+16918,STZ,Beverage (Alcoholic)
+912593,SUI,R.E.I.T.
+2012706,SUNS,R.E.I.T.
+1625297,SUPN,Drugs (Pharmaceutical)
+1392694,SURG,Telecom (Wireless)
+945394,SVC,R.E.I.T.
+1943289,SVCO,Software (System & Application)
+1160308,SVRA,Drugs (Biotechnology)
+1883313,SVV,Retail (General)
+2005951,SW,Packaging & Container
+1092796,SWBI,Recreation
+1833197,SWIM,Recreation
+93556,SWK,Machinery
+4127,SWKS,Semiconductor
+1692115,SWX,Power
+1514705,SXC,Steel
+310354,SXI,Machinery
+310142,SXT,Chemical (Specialty)
+310764,SYK,Healthcare Products
+1837240,SYM,Machinery
+817720,SYNA,Semiconductor
+1636282,SYRE,Drugs (Biotechnology)
+732717,T,Telecom. Services
+1017303,TACT,Computers/Peripherals
+1724965,TALO,Oil/Gas (Production and Exploration)
+24545,TAP,Beverage (Alcoholic)
+1359931,TARA,Drugs (Biotechnology)
+1819790,TARS,Drugs (Pharmaceutical)
+1829864,TASK,Information Services
+96536,TAYD,Machinery
+1493761,TBCH,Computers/Peripherals
+768899,TBI,Business & Consumer Services
+1840502,TBLA,Software (Entertainment)
+1027838,TCMD,Healthcare Products
+1783328,TCRX,Drugs (Biotechnology)
+909494,TCX,Software (Internet)
+1579684,TDAY,Publishing & Newspapers
+816761,TDC,Software (System & Application)
+1260221,TDG,Aerospace/Defense
+1477449,TDOC,Healthcare Information and Technology
+1051512,TDS,Telecom (Wireless)
+1484778,TDUP,Retail (Special Lines)
+98222,TDW,Oilfield Services/Equipment
+1094285,TDY,Electronics (General)
+1992243,TE,Electrical Equipment
+1454938,TEAD,Software (Entertainment)
+1650372,TEAM,Software (System & Application)
+1681087,TECX,Drugs (Biotechnology)
+1385157,TEL,Electronics (General)
+1561921,TELA,Healthcare Products
+1971532,TELO,Drugs (Pharmaceutical)
+1717115,TEM,Healthcare Information and Technology
+1660280,TENB,Software (System & Application)
+97210,TER,Semiconductor Equipment
+97216,TEX,Construction Supplies
+96943,TFX,Healthcare Products
+850429,TG,Metals & Mining
+1537435,TGEN,Building Materials
+1534675,TGLS,Building Materials
+27419,TGT,Retail (General)
+1001316,TGTX,Drugs (Biotechnology)
+1712189,TH,Hotel/Gaming
+70318,THC,Hospitals/Healthcare Facilities
+730263,THO,Auto & Truck
+903129,THRM,Auto Parts
+1556739,THRY,Advertising
+2032966,TIC,Business & Consumer Services
+1789769,TIL,Drugs (Biotechnology)
+715787,TILE,Office Equipment & Services
+1409171,TITN,Retail (Distributors)
+109198,TJX,Retail (Special Lines)
+1850902,TKNO,Healthcare Information and Technology
+1973266,TKO,Entertainment
+98362,TKR,Machinery
+1622536,TLN,Power
+1731348,TLRY,Drugs (Pharmaceutical)
+320121,TLS,Software (System & Application)
+1826667,TLSI,Drugs (Biotechnology)
+1524025,TLYS,Retail (Special Lines)
+1798562,TMC,Metals & Mining
+1630627,TMCI,Healthcare Products
+1756262,TMDX,Healthcare Products
+97745,TMO,Healthcare Information and Technology
+1283699,TMUS,Telecom (Wireless)
+97134,TNC,Machinery
+1438133,TNDM,Healthcare Products
+937098,TNET,Business & Consumer Services
+1819133,TNGX,Drugs (Biotechnology)
+1361658,TNL,Hotel/Gaming
+1430306,TNXP,Drugs (Biotechnology)
+1858848,TNYA,Drugs (Biotechnology)
+794170,TOL,Homebuilding
+1355848,TOON,Entertainment
+894158,TOVX,Drugs (Biotechnology)
+1290677,TPB,Tobacco
+77543,TPC,Engineering/Construction
+1328792,TPCS,Machinery
+1811074,TPL,Oil/Gas (Production and Exploration)
+1116132,TPR,Apparel
+1544227,TPST,Drugs (Biotechnology)
+98677,TR,Food Processing
+50471,TRAK,Software (System & Application)
+96869,TRC,Real Estate (General/Diversified)
+1689375,TRDA,Drugs (Biotechnology)
+1069878,TREX,Building Materials
+1389170,TRGP,Oil/Gas Distribution
+1526520,TRIP,Software (Entertainment)
+864749,TRMB,Electronics (General)
+99780,TRN,Construction Supplies
+1476150,TRNO,R.E.I.T.
+99302,TRNS,Retail (Distributors)
+1530804,TROX,Chemical (Basic)
+842633,TRS,Packaging & Container
+1552033,TRU,Business & Consumer Services
+1563880,TRVI,Drugs (Pharmaceutical)
+916365,TSCO,Retail (Special Lines)
+1806310,TSHA,Drugs (Biotechnology)
+1318605,TSLA,Auto & Truck
+100493,TSN,Food Processing
+1499832,TSQ,Broadcasting
+1320760,TSSI,Computer Services
+1466258,TT,Building Materials
+1638826,TTAN,Software (System & Application)
+737758,TTC,Farming/Agriculture
+1671933,TTD,Advertising
+1013880,TTEC,Information Services
+831641,TTEK,Environmental & Waste Services
+2018064,TTGT,Advertising
+844965,TTI,Oilfield Services/Equipment
+1116942,TTMI,Electronics (General)
+946581,TTWO,Entertainment
+1679268,TUSK,Oilfield Services/Equipment
+1860871,TVGN,Drugs (Biotechnology)
+1346830,TVRD,Drugs (Pharmaceutical)
+1438533,TVTX,Drugs (Biotechnology)
+2007596,TWFG,Insurance (General)
+899751,TWI,Farming/Agriculture
+100378,TWIN,Construction Supplies
+1447669,TWLO,Software (Internet)
+1581280,TWST,Drugs (Biotechnology)
+1770787,TXG,Healthcare Information and Technology
+97476,TXN,Semiconductor
+1108426,TXNM,Power
+1559432,TXO,Oil/Gas (Production and Exploration)
+1289460,TXRH,Restaurant/Dining
+217346,TXT,Aerospace/Defense
+1855447,TYGO,Electrical Equipment
+860731,TYL,Software (System & Application)
+1863127,TYRA,Drugs (Biotechnology)
+1133311,TZOO,Software (Entertainment)
+1810806,U,Software (System & Application)
+1336917,UAA,Apparel
+100517,UAL,Air Transport
+101538,UAMY,Metals & Mining
+1543151,UBER,Transportation
+1275014,UCTT,Semiconductor Equipment
+74208,UDR,R.E.I.T.
+1611547,UE,Retail (REITs)
+1334933,UEC,Coal & Related Energy
+101984,UEIC,Electronics (Consumer & Office)
+100726,UFI,Apparel
+912767,UFPI,Building Materials
+914156,UFPT,Healthcare Products
+884614,UGI,Power
+4457,UHAL,Trucking
+352915,UHS,Hospitals/Healthcare Facilities
+798783,UHT,R.E.I.T.
+1511737,UI,Telecom. Equipment
+746838,UIS,Computer Services
+875657,ULBI,Electrical Equipment
+1670076,ULCC,Air Transport
+1308208,ULH,Trucking
+1901440,ULS,Business & Consumer Services
+1403568,ULTA,Retail (Special Lines)
+1956955,UMAC,Electronics (General)
+752642,UMH,R.E.I.T.
+1766140,UNCY,Drugs (Biotechnology)
+717954,UNF,Business & Consumer Services
+1020859,UNFI,Food Wholesalers
+2020795,UNIT,Telecom. Services
+1819516,UP,Air Transport
+2022626,UPB,Drugs (Biotechnology)
+933036,UPBD,Retail (Special Lines)
+1505155,UPLD,Software (System & Application)
+1090727,UPS,Transportation
+1627475,UPWK,Business & Consumer Services
+912615,URBN,Retail (Special Lines)
+1668243,URGN,Drugs (Biotechnology)
+1067701,URI,Retail (Distributors)
+1970622,USAR,Metals & Mining
+27093,USAU,Metals & Mining
+1665918,USFD,Food Wholesalers
+82020,USLM,Construction Supplies
+896264,USNA,Household Products
+885978,USPH,Hospitals/Healthcare Facilities
+1082554,UTHR,Drugs (Biotechnology)
+1261654,UTI,Education
+755001,UTL,Utility (General)
+706698,UTMD,Healthcare Products
+102037,UVV,Tobacco
+1524358,VAC,Hotel/Gaming
+1006837,VATE,Engineering/Construction
+1111335,VC,Auto Parts
+887359,VCEL,Drugs (Biotechnology)
+1384101,VCYT,Drugs (Biotechnology)
+103145,VECO,Semiconductor Equipment
+1840317,VEEA,Software (System & Application)
+1855509,VEEE,Recreation
+1393052,VEEV,Healthcare Information and Technology
+1825079,VELO,Machinery
+1770501,VENU,Restaurant/Dining
+1831828,VERA,Drugs (Biotechnology)
+1615165,VERI,Software (System & Application)
+863894,VERU,Drugs (Pharmaceutical)
+1806837,VERX,Software (System & Application)
+103379,VFC,Apparel
+1584549,VFF,Farming/Agriculture
+2007855,VG,Oil/Gas (Production and Exploration)
+1841425,VGAS,Oilfield Services/Equipment
+783324,VGZ,Precious Metals
+1603015,VIA,Software (System & Application)
+912093,VIAV,Telecom. Equipment
+1705696,VICI,R.E.I.T.
+751978,VICR,Electrical Equipment
+1706431,VIR,Drugs (Biotechnology)
+751365,VIRC,Office Equipment & Services
+1579733,VITL,Food Processing
+1450704,VIVK,Oil/Gas Distribution
+1607678,VKTX,Drugs (Biotechnology)
+1035002,VLO,Oilfield Services/Equipment
+1967680,VLTO,Environmental & Waste Services
+1396009,VMC,Construction Supplies
+1729149,VMD,Healthcare Support Services
+102729,VMI,Engineering/Construction
+1347178,VNDA,Drugs (Biotechnology)
+899689,VNO,R.E.I.T.
+2074176,VNOM,Oil/Gas (Production and Exploration)
+93314,VNRX,Healthcare Products
+1786842,VNT,Electronics (General)
+1817229,VOR,Drugs (Biotechnology)
+1788060,VOYG,Aerospace/Defense
+1487952,VPG,Electronics (General)
+1495320,VRA,Apparel
+1660334,VRCA,Drugs (Pharmaceutical)
+1590750,VRDN,Drugs (Biotechnology)
+1681622,VREX,Healthcare Products
+1361113,VRNS,Software (System & Application)
+1682745,VRRM,Information Services
+1442145,VRSK,Business & Consumer Services
+1014473,VRSN,Software (Internet)
+1674101,VRT,Electrical Equipment
+875320,VRTX,Drugs (Biotechnology)
+797721,VSAT,Telecom. Equipment
+102752,VSEC,Aerospace/Defense
+103730,VSH,Electronics (General)
+1692819,VST,Power
+1526119,VSTM,Drugs (Biotechnology)
+1967649,VSTS,Business & Consumer Services
+1411685,VTGN,Drugs (Biotechnology)
+1525221,VTOL,Oilfield Services/Equipment
+740260,VTR,R.E.I.T.
+1792044,VTRS,Drugs (Pharmaceutical)
+1944558,VTS,Oil/Gas (Production and Exploration)
+1085243,VTSI,Aerospace/Defense
+1463972,VUZI,Electronics (General)
+1674910,VVV,Retail (Automotive)
+1601548,VVX,Aerospace/Defense
+1640266,VYGR,Drugs (Biotechnology)
+70866,VYX,Software (System & Application)
+732712,VZ,Telecom. Services
+1616707,W,Retail (Building Supply)
+943452,WAB,Construction Supplies
+1000697,WAT,Healthcare Information and Technology
+1990354,WAY,Healthcare Information and Technology
+2064947,WBI,Oilfield Services/Equipment
+1997859,WBTN,Software (Entertainment)
+929008,WCC,Retail (Distributors)
+1318220,WCN,Environmental & Waste Services
+1327811,WDAY,Software (System & Application)
+106040,WDC,Computers/Peripherals
+105132,WDFC,Household Products
+783325,WEC,Utility (General)
+766704,WELL,R.E.I.T.
+30697,WEN,Restaurant/Dining
+793074,WERN,Trucking
+1806347,WEST,Food Processing
+1826660,WETH,Electronics (General)
+106532,WEYS,Retail (Distributors)
+1603923,WFRD,Oilfield Services/Equipment
+107687,WGO,Auto & Truck
+1818331,WGS,Healthcare Support Services
+1722684,WH,Hotel/Gaming
+1699136,WHD,Oilfield Services/Equipment
+106640,WHR,Furniture/Home Furnishings
+1422142,WHWK,Drugs (Biotechnology)
+908315,WINA,Retail (Special Lines)
+1636222,WING,Restaurant/Dining
+1445305,WK,Software (System & Application)
+789460,WKC,Oilfield Services/Equipment
+1370450,WLDN,Business & Consumer Services
+1018164,WLFC,Retail (Distributors)
+1262823,WLK,Chemical (Basic)
+107140,WLY,Publishing & Newspapers
+823768,WM,Environmental & Waste Services
+107263,WMB,Oil/Gas Distribution
+1319161,WMG,Entertainment
+105418,WMK,Retail (Grocery and Food)
+1604028,WMS,Building Materials
+104169,WMT,Retail (General)
+879526,WNC,Construction Supplies
+895419,WOLF,Semiconductor
+1826470,WOOF,Retail (Special Lines)
+108516,WOR,Machinery
+1025378,WPC,R.E.I.T.
+1702924,WRAP,Electronics (General)
+1504776,WRBY,Retail (Special Lines)
+1968487,WS,Steel
+1647088,WSC,Engineering/Construction
+719955,WSM,Retail (Building Supply)
+105016,WSO,Retail (Distributors)
+105770,WST,Healthcare Information and Technology
+1288403,WTI,Oil/Gas (Production and Exploration)
+78128,WTRG,Utility (Water)
+795403,WTS,Machinery
+1693256,WTTR,Oilfield Services/Equipment
+1140536,WTW,Insurance (General)
+1631574,WVE,Drugs (Pharmaceutical)
+105319,WW,Business & Consumer Services
+108312,WWD,Aerospace/Defense
+110471,WWW,Shoe
+106535,WY,R.E.I.T.
+1174922,WYNN,Hotel/Gaming
+1641631,XAIR,Healthcare Products
+1626878,XBIT,Drugs (Biotechnology)
+72903,XEL,Power
+1582313,XENE,Drugs (Biotechnology)
+1867096,XERS,Drugs (Pharmaceutical)
+1501697,XFOR,Drugs (Biotechnology)
+1274737,XGN,Drugs (Biotechnology)
+1616000,XHR,R.E.I.T.
+1840233,XLO,Drugs (Biotechnology)
+1657573,XMTR,Retail (Distributors)
+1326732,XNCR,Drugs (Biotechnology)
+1767258,XPEL,Auto Parts
+1788999,XPER,Software (System & Application)
+917225,XPL,Metals & Mining
+1166003,XPO,Trucking
+1802156,XPOF,Recreation
+818479,XRAY,Healthcare Products
+1770450,XRX,Computers/Peripherals
+1524472,XYL,Machinery
+1873951,XZO,Software (System & Application)
+1345016,YELP,Software (Entertainment)
+1670592,YETI,Recreation
+1614178,YEXT,Software (System & Application)
+108985,YORW,Utility (Water)
+1856314,YOU,Software (System & Application)
+1041061,YUM,Restaurant/Dining
+1673358,YUMC,Restaurant/Dining
+1136869,ZBH,Healthcare Products
+1953926,ZBIO,Drugs (Biotechnology)
+877212,ZBRA,Electronics (General)
+1084048,ZD,Software (Entertainment)
+1851003,ZETA,Software (System & Application)
+1617640,ZG,Real Estate (Operations & Services)
+1617553,ZIP,Software (Entertainment)
+1585521,ZM,Software (System & Application)
+1725160,ZNTL,Drugs (Biotechnology)
+1956741,ZONE,Machinery
+1713683,ZS,Software (System & Application)
+1555280,ZTS,Drugs (Pharmaceutical)
+1318008,ZUMZ,Retail (Special Lines)
+1855644,ZURA,Drugs (Biotechnology)
+1854139,ZVIA,Beverage (Soft)
+1434647,ZVRA,Drugs (Pharmaceutical)
+1439288,ZWS,Building Materials
+1937653,ZYME,Drugs (Biotechnology)

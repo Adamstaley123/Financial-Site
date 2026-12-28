@@ -1,5 +1,6 @@
 import { allCompanies, companySearch, day, h, load, money, NONE, page, percent, sheet, show, tick } from './common.js';
 import { barChart } from './chart.js';
+import { costSection } from './cost.js';
 import { mountPriceChart } from './price-chart.js';
 
 const HOW = {
@@ -24,6 +25,10 @@ const HOW = {
   'equity plus net debt': 'Calculated: everything owners and lenders have put in, less cash.',
   'profit / interest': 'Calculated: how many times over the year\u2019s operating profit would pay its interest.',
   'return on capital': 'Calculated: operating profit after tax, divided by the average of opening and closing invested capital.',
+  'return on capital, three years': 'Calculated: operating profit after tax over three years, divided by the average invested capital in each of them.',
+  'return on capital without goodwill': 'Calculated: operating profit after tax, divided by average invested capital less goodwill. Goodwill is what was paid for other companies above the value of what they owned.',
+  'interest / debt': 'Calculated: the year\u2019s interest divided by average debt. It is the rate on money already borrowed, not on a new loan.',
+  'debt / EBITDA': 'Calculated: debt, with any finance leases kept apart from it, divided by operating profit before depreciation and write-downs.',
   'return on capital, four quarters': 'Calculated: operating profit after tax over the four quarters up to this date, divided by the average of invested capital then and a year earlier.',
 };
 
@@ -102,17 +107,21 @@ function returns(company) {
   const row = (label, value, note = '') => h('div', {}, h('dt', {}, label), h('dd', { className: 'value' }, value), h('dd', { className: 'note' }, note));
   const roic = now('returnOnCapital'), net = now('netDebt'), debt = now('totalDebt'), cover = now('interestCover'), kept = company.reinvested;
   const past = values.returnOnCapital.slice(0, -1).flatMap((p) => (p ? [p.v] : []));
+  const smooth = now('returnOnCapital3'), bare = now('returnBeforeGoodwill'), rate = now('rateOnDebt'), load = now('debtToEbitda'), strength = company.financing?.strength;
+  const later = kept ? [[kept.afterOneYear, 'one year'], [kept.afterTwoYears, 'two years']].filter(([v]) => v != null).map(([v, text]) => `${percent(v, 0)} if it takes ${text} to pay off`) : [];
   const span = kept && `${kept.from} to ${kept.to}`;
   const capital = [
     roic != null ? row('Return on invested capital', percent(roic), past.length > 1 ? `Between ${percent(Math.min(...past))} and ${percent(Math.max(...past))} in the ${past.length} earlier years shown` : '')
       : row('Return on invested capital', NONE, now('investedCapital') != null && now('operatingIncome') != null && periods.length > 1
         ? 'Little or no capital is left once cash is taken off, so a return on it would mean nothing' : 'SEC\u2019s data lacks a figure this needs'),
+    ...(smooth != null ? [row('Average over three years', percent(smooth), 'One unusual year moves this less')] : []),
+    ...(bare != null ? [row('Without goodwill', percent(bare), 'What the business earns on its own assets, setting aside what was paid to buy other companies')] : []),
     ...(kept ? [
       ...(kept.share != null ? [kept.added > 0 ? row('Profit put back into the business', percent(kept.share, 0),
         `${span}: ${money(kept.added)} added to capital, ${kept.share > 100 ? 'more than the' : 'out of'} ${money(kept.profit)} earned after tax`)
         : row('Profit put back into the business', 'None', `${span}: capital shrank by ${money(-kept.added)}, while ${money(kept.profit)} was earned after tax`)] : []),
       row('Return on the added capital', kept.returnOnAdded != null ? percent(kept.returnOnAdded, 0) : NONE,
-        kept.returnOnAdded != null ? `Yearly profit went ${kept.moreProfit < 0 ? 'down' : 'up'} ${money(Math.abs(kept.moreProfit))} on that added capital`
+        kept.returnOnAdded != null ? `Yearly profit went ${kept.moreProfit < 0 ? 'down' : 'up'} ${money(Math.abs(kept.moreProfit))} on that added capital${later.length ? `. ${later.join(', ')}` : ''}`
           : `Too little capital was added from ${span} to say`),
     ] : []),
   ];
@@ -120,7 +129,22 @@ function returns(company) {
     row('Total debt', debt != null ? money(debt) : NONE, debt === 0 ? 'No borrowings reported' : ''),
     row(net < 0 ? 'Net cash' : 'Net debt', net != null ? money(Math.abs(net)) : NONE, net < 0 ? 'More cash than debt' : net != null ? 'Debt less cash and short-term securities' : ''),
     row('Interest cover', cover != null ? show(cover, 'times') : NONE, cover != null ? 'Operating profit divided by interest' : debt === 0 ? 'No debt to cover' : 'The company does not report interest on its own'),
+    ...(debt > 0 ? [
+      row('Interest rate on its debt', rate != null ? percent(rate) : NONE, rate != null ? 'Interest over average debt. The rate on past borrowing, not on a new loan' : 'The interest or debt in the filing is missing or does not fit together'),
+      row('Debt compared with yearly earnings', load != null ? show(load, 'times') : NONE, load != null ? 'Debt divided by EBITDA, which is operating profit before depreciation and write-downs'
+        : strength?.leverage < 0 ? 'It made a loss even before depreciation' : 'SEC\u2019s data lacks a figure this needs'),
+    ] : []),
+    ...(debt > 0 ? [row('Estimated credit strength', strength ? strength.label : NONE, strength
+      ? `This site\u2019s own estimate, not a credit rating. From ${strength.cover != null ? 'interest cover over three years, ' : ''}debt compared with earnings${strength.points.steadiness ? ', size and how steady profit has been' : `${strength.cover != null ? '' : ','} and size`}`
+      : 'The filing\u2019s figures are too few, or do not fit together well enough')] : []),
   ];
+  const worst = company.financing?.worstFall;
+  if (worst) {
+    owed.push(row('Worst fall in yearly profit', worst.fall == null ? 'No profit' : worst.fall > 100 ? 'Into a loss' : percent(worst.fall, 0),
+      worst.fall == null ? `No yearly operating profit in the ${worst.years} years covered`
+        : worst.fall === 0 ? `Operating profit rose every year of the ${worst.years} covered`
+          : `Operating profit before write-downs, from its high in ${worst.from} to ${worst.to}. The worst in ${worst.years} years`));
+  }
   return h('section', { 'aria-labelledby': 'returns' }, h('h2', { id: 'returns' }, 'Return on capital and debt'),
     h('p', { className: 'sub' }, `${year.label}. Calculated by this site from the filings. Capital is what owners and lenders have put in, less cash.`),
     h('div', { className: 'pair' }, h('dl', { className: 'figures' }, capital), h('dl', { className: 'figures' }, owed)),
@@ -158,7 +182,7 @@ page(async () => {
       h('p', { className: 'lead' }, 'Search for a company, or pick one from the ', h('a', { href: 'index.html#all' }, 'full list'), '.'), companySearch('missing'));
     return;
   }
-  const company = await load(`companies/${encodeURIComponent(listed.ticker)}.json`);
+  const [company, build] = await Promise.all([load(`companies/${encodeURIComponent(listed.ticker)}.json`), load('build.json').catch(() => ({}))]);
   document.title = `${company.name} (${company.ticker}) | As Filed`;
   const last = company.annual.periods.length - 1, year = company.annual.periods[last];
   const fact = (id) => {
@@ -185,7 +209,7 @@ page(async () => {
         h('p', { className: 'sub' }, 'Delayed prices, supplied by TradingView.'), chart),
       h('section', { 'aria-labelledby': 'latest' }, h('h2', { id: 'latest' }, year.label), h('p', { className: 'sub' }, `Year ended ${day(year.end)}`),
         h('dl', { className: 'figures' }, ['revenue', 'netIncome', 'epsDiluted', 'netMargin', 'freeCashFlow', 'deposits', 'returnOnEquity'].map(fact)))),
-    returns(company), explorer(company), notes(company),
+    returns(company), costSection(company, build.treasury10), explorer(company), notes(company),
     h('div', { className: 'pair' }, filings('Annual and quarterly reports', 'reports', company.filings),
       filings('Announcements and proxy statements', 'notices', company.notices)),
     source);

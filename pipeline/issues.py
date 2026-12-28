@@ -85,6 +85,8 @@ def company_issues(company: dict, warnings: list[str]) -> list[tuple[str, str, s
             add("Special case", [], note)
         elif "are blank because" in note:
             add("Contradictory figures left blank", re.findall(r"FY\d{4}", note), note.split(" for FY")[0])
+        elif "on finance leases" in note:
+            add("Large finance leases outside debt", [newest], note.split(" on finance")[0].removeprefix("It also owes "))
         elif "share count drops" in note:
             add("Share count drops sharply", re.findall(r"FY\d{4}", note)[:1], "")
         elif "do not add up" in note:
@@ -101,6 +103,13 @@ def company_issues(company: dict, warnings: list[str]) -> list[tuple[str, str, s
             add("Debt blank", [newest], "")
         if values["returnOnCapital"][-1] is None:
             add("Return on invested capital blank", [newest], _why_no_return(values))
+        if values["totalDebt"][-1] and values["totalDebt"][-1]["v"]:
+            if values["rateOnDebt"][-1] is None:
+                add("Interest rate on debt blank", [newest], "" if values["interestExpense"][-1] else "Interest is not reported on its own")
+            if not company["financing"]["strength"]:
+                add("Credit strength not estimated", [newest], "")
+        if values["totalDebt"][-1] and not company["financing"]["publicFloat"]:
+            add("No usable share value", [newest], "The cost of capital needs one typed in")
     for pattern, issue in WARNINGS:
         if years := [m[1] for w in warnings if (m := re.match(pattern, w))]:
             add(issue, years, "")

@@ -2,8 +2,8 @@ import { allCompanies, companyUrl, day, h, load, NONE, page, searchBox, sheet, s
 import { lineChart, yearTicks } from './chart.js';
 
 const LIMIT = 4;
-const METRICS = ['revenue', 'netIncome', 'netMargin', 'operatingMargin', 'returnOnCapital', 'returnOnEquity', 'epsDiluted', 'operatingCashFlow',
-  'freeCashFlow', 'capex', 'research', 'totalDebt', 'netDebt', 'interestCover', 'investedCapital', 'assets', 'liabilities', 'equity'];
+const METRICS = ['revenue', 'netIncome', 'netMargin', 'operatingMargin', 'returnOnCapital', 'returnOnCapital3', 'returnBeforeGoodwill', 'returnOnEquity', 'epsDiluted', 'operatingCashFlow',
+  'freeCashFlow', 'capex', 'research', 'totalDebt', 'netDebt', 'interestCover', 'rateOnDebt', 'debtToEbitda', 'investedCapital', 'assets', 'liabilities', 'equity'];
 
 page(async () => {
   const companies = await allCompanies();

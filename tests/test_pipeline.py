@@ -1,16 +1,20 @@
 import copy
+import csv
 import datetime as dt
 import io
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 import zipfile
 import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from pipeline import build, capital, config, issues, economy, fetch, repairs, symbols, universe, validate
+from pipeline import build, capital, config, credit, issues, economy, fetch, industries, industry_list, repairs, symbols, universe, validate
 from pipeline.facts import Company, Year, find_splits, fiscal_years, merge, published_years, quarters
 from pipeline.http import Client, FetchError, sec_client
 from pipeline.metrics import GENERAL, HELPERS, kind_for_sic
@@ -648,7 +652,7 @@ class Capital(unittest.TestCase):
                 tags.setdefault(t, []).append(entry(y.start, y.end, v * 1e6, filed, accn=str(y.label)))
         operating = {y.end: (100 + 10 * i) * 1e6 for i, y in enumerate(years)}
         joined = lambda a, b: b.label == a.label + 1
-        rows, kept = capital.measure(capital.Books(facts(**tags)), years, 6, operating, {}, joined)
+        rows, kept, _ = capital.measure(capital.Books(facts(**tags)), years, 6, operating, {}, joined)
         self.assertIsNone(rows["returnOnCapital"][0])
         self.assertEqual(rows["returnOnCapital"][-1]["v"], round(150 * .75 / 590 * 100, 2))      # capital went from 580 to 600
         self.assertEqual(rows["interestCover"][-1]["v"], 15.0)
@@ -668,8 +672,174 @@ class Capital(unittest.TestCase):
                        "CashAndCashEquivalentsAtCarryingValue": 100e6, "MarketableSecuritiesCurrent": 60e6}.items()})
         self.assertEqual([capital.Books(raw, ignore).cash(self.END).value for ignore in ((), ("MarketableSecuritiesCurrent",))], [160e6, 100e6])
 
+    def rate(self, flows, first=200e6, **sheet):
+        books = self.books(flows, LongTermDebtNoncurrent=200e6, **sheet)
+        found = books.rate(self.START, self.END, "2024-12-31", capital.Sum(first, (("LongTermDebtNoncurrent", first),), ""), books.debt(self.START, self.END))
+        return found and found["v"]
+
+    def test_interest_rate_on_debt(self):
+        self.assertEqual(self.rate({"InterestExpense": 10e6}), 5.0)
+        self.assertEqual(self.rate({"InterestExpense": 10e6}, first=300e6), 4.0)
+        self.assertEqual(self.rate({"InterestExpense": 6e6, "InterestCostsCapitalized": 4e6}), 5.0)          # Exxon
+        self.assertEqual(self.rate({"InterestExpense": 14e6, "FinanceLeaseInterestExpense": 4e6}), 5.0)      # Costco
+        self.assertEqual(self.rate({"InterestExpense": 20e6}, FinanceLeaseLiabilityNoncurrent=400e6), 5.0)   # Caesars
+        self.assertEqual(self.rate({"InterestExpense": 18e6, "InterestExpenseDebt": 10e6}), 5.0)             # 3M
+        self.assertEqual(self.rate({"InterestExpense": 18e6, "InterestExpenseDebt": 1e6}), 9.0)              # Dole tags one loan's interest
+        self.assertIsNone(self.rate({"InterestExpense": 14e6, "FinanceLeaseInterestExpense": 13.5e6}))
+        self.assertIsNone(self.rate({"InterestExpense": 0}))
+        self.assertIsNone(self.rate({"InterestExpense": 10e6}, first=0))
+
+    def test_ratios_beyond_return_on_capital(self):
+        """Three-year average, goodwill, a delayed payoff, and debt against earnings with leases and write-downs."""
+        years, tags = [Year(f"{y}-01-01", f"{y}-12-31", y) for y in range(2018, 2026)], {}
+        for i, y in enumerate(years):
+            filed = f"{y.label + 1}-02-01"
+            at = {"Assets": 1000, "StockholdersEquity": 400 + 20 * i, "LongTermDebtNoncurrent": 200, "CashAndCashEquivalentsAtCarryingValue": 100, "Goodwill": 100,
+                  "FinanceLeaseLiability": 50}
+            over = {"IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 100, "IncomeTaxExpenseBenefit": 25,
+                    "InterestExpense": 10, "Depreciation": 30, "AmortizationOfIntangibleAssets": 5, "GoodwillImpairmentLoss": 15}
+            for t, v in at.items():
+                tags.setdefault(t, []).append(entry(None, y.end, v * 1e6, filed, accn=str(y.label)))
+            for t, v in over.items():
+                tags.setdefault(t, []).append(entry(y.start, y.end, v * 1e6, filed, accn=str(y.label)))
+        operating = {y.end: (100 + 10 * i) * 1e6 for i, y in enumerate(years)}
+        joined = lambda a, b: b.label == a.label + 1
+        measure = lambda op: capital.measure(capital.Books(facts(**tags)), years, 8, op, {}, joined)
+        rows, kept, burden = measure(operating)
+        last = {k: v[-1] and v[-1]["v"] for k, v in rows.items()}
+        self.assertEqual(last["returnOnCapital"], round(170 * .75 / 630 * 100, 2))
+        self.assertEqual(last["returnOnCapital3"], round(160 * .75 / 610 * 100, 2))
+        self.assertEqual(last["returnBeforeGoodwill"], round(170 * .75 / 530 * 100, 2))
+        self.assertIsNone(rows["returnOnCapital3"][2])
+        self.assertEqual(last["debtToEbitda"], round(250 / 220, 1))
+        self.assertEqual((burden["leases"], burden["cover"]), (50e6, 17.5))
+        self.assertEqual((burden["worstFall"]["fall"], burden["earns"]), (0.0, True))
+        fell = capital._worst_fall([(SimpleNamespace(label=2015 + i), p) for i, p in enumerate((50, 100, 40, None, 120, -30, 90))])
+        self.assertEqual((fell["fall"], fell["from"], fell["to"]), (125.0, "FY2019", "FY2020"))
+        self.assertIsNone(capital._worst_fall([(years[0], 1.0)] * 5))
+        self.assertIsNone(capital._worst_fall([(years[0], -1.0)] * 6)["fall"])
+        # Profit rose by 37.5 over five years, on 100 of capital whichever five years one takes.
+        self.assertEqual((kept["returnOnAdded"], kept["afterOneYear"], kept["afterTwoYears"]), (37.5, 37.5, 37.5))
+        # Sherwin-Williams stopped reporting operating income, so every year uses income before tax plus interest.
+        del operating[years[-1].end]
+        self.assertEqual([r["parts"][0][1] for r in measure(operating)[0]["returnOnCapital"][1:]], [110e6] * 7)
+
+    def test_goodwill_that_comes_and_goes(self):
+        """A filing may leave goodwill out though the company has some. Zero is right only if no year shows any."""
+        rows = [entry(None, f"{y}-12-31", 1000e6, f"{y + 1}-02-01", accn=str(y)) for y in (2024, 2025)]
+        books = lambda **more: capital.Books(facts(Assets=rows, StockholdersEquity=rows, **more))
+        self.assertEqual(books().goodwill(self.END), 0)
+        self.assertIsNone(books(Goodwill=[entry(None, "2024-12-31", 9e6, "2025-02-01", accn="2024")]).goodwill(self.END))
+
+    def test_subordinated_debentures_are_debt(self):
+        """Dillard's."""
+        self.assertEqual(self.debt(OtherLongTermDebtNoncurrent=226e6, JuniorSubordinatedDebentureOwedToUnconsolidatedSubsidiaryTrustNoncurrent=200e6,
+                                   UnsecuredDebtCurrent=96e6), 522)
+
     def test_lenders_are_left_out(self):
         self.assertEqual([capital.is_financial(c) for c in ("6211", "6726", None, "6798", "3711")], [True, True, True, False, False])
+
+
+class Credit(unittest.TestCase):
+    def level(self, *numbers, sic="3711"):
+        found = credit.strength(*numbers, sic)
+        return found and found["level"]
+
+    def test_strength(self):
+        self.assertEqual(self.level(1e9, 20, 1.0, 50e9), 5)
+        self.assertEqual(self.level(1e9, 0.5, 9.0, 100e6), 1)
+        self.assertEqual(self.level(1e9, 0.9, 1.0, 50e9), 2)       # size does not pay the interest
+        self.assertEqual(self.level(1e9, None, -1.0, 50e9), 2)     # a loss even before depreciation
+        self.assertEqual(self.level(0, None, None, 1e9), 0)
+        self.assertLess(self.level(1e9, 2.4, 5.5, 5e9), self.level(1e9, 2.4, 5.5, 5e9, sic="4911"))      # a utility can carry more
+        # Micron and Nvidia look alike today, but one of them has turned a profit into a loss.
+        rated = lambda fall: credit.strength(1e9, 90, 0.2, 50e9, "3674", {"fall": fall})["level"]
+        self.assertEqual((rated(137.6), rated(57.9)), (4, 5))
+        first = lambda earns, fall=10: credit.strength(0, None, None, 1e9, "3711", {"fall": fall}, earns).get("firstLoan")
+        self.assertEqual((first(True), first(False), first(None)), (4, 2, None))
+        self.assertEqual([credit.steadiness(w) for w in (None, {"fall": None}, {"fall": 0.0}, {"fall": 45}, {"fall": 300})], [None, 1, 5, 3, 1])
+        for numbers in ((None, 5, 2, 1e9), (1e9, 5, None, 1e9), (1e9, 5, 2, None), (1e9, 6.4, 18.4, 25e9)):      # the last is CarMax
+            self.assertIsNone(self.level(*numbers))
+
+    def test_public_float(self):
+        def found(*values, assets=2e9, end="2025-12-31"):
+            rows = [{"end": f"{y}-06-30", "val": v, "accn": str(y), "form": "10-K", "filed": f"{y + 1}-02-01"} for y, v in zip(range(2026 - len(values), 2026), values)]
+            got = credit.public_float({"facts": {"dei": {"EntityPublicFloat": {"units": {"USD": rows}}}}}, "2025-01-01", end, assets)
+            return got and got["value"]
+        self.assertEqual(found(5e9, 6e9), 6e9)
+        self.assertIsNone(found(5e9, 6e12))              # one slip
+        self.assertIsNone(found(5e12, 6e12))             # the same slip every year
+        self.assertIsNone(found(6e3))
+        self.assertIsNone(found(6e9, end="2026-12-31"))  # from an older report
+        self.assertIsNone(credit.public_float({"facts": {}}, "2025-01-01", "2025-12-31", 1e9))
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_cost_of_capital(self):
+        """The sums the company page does in the browser."""
+        script = """import { costOfCapital, range, startingRate } from './site/assets/cost.js';
+          const at = { treasury: 5, premium: 5, beta: 1, borrowing: 6, equity: 75e9, debt: 25e9, paysTax: true };
+          console.log(JSON.stringify([costOfCapital(at).total, costOfCapital({ ...at, debt: 0 }).total, costOfCapital({ ...at, paysTax: false }).total, ...range(at),
+            startingRate(5, 4, 9), startingRate(5, undefined, 9), startingRate(5, undefined, undefined)]))"""
+        done = subprocess.run(["node", "--input-type=module", "-e", script], cwd=config.ROOT, capture_output=True, text=True, check=True)
+        for got, want in zip(json.loads(done.stdout), (8.685, 10, 9, 7.485, 10.11, 6, 9, 6.5), strict=True):
+            self.assertAlmostEqual(got, want)
+
+    def test_cost_from_finances(self):
+        script = """import { costFromFinances, startingExtra } from './site/assets/cost.js';
+          const at = { treasury: 5, borrowing: 6, extra: 4, equity: 75e9, debt: 25e9, paysTax: true };
+          console.log(JSON.stringify([costFromFinances(at).total, costFromFinances({ ...at, debt: 0 }).total, costFromFinances({ ...at, borrowing: 14 }).shares,
+            startingExtra(5), startingExtra(1), startingExtra(null)]))"""
+        done = subprocess.run(["node", "--input-type=module", "-e", script], cwd=config.ROOT, capture_output=True, text=True, check=True)
+        # The third counts only 3.7 of its 9 points for owners, because the rest covers loans that go bad.
+        for got, want in zip(json.loads(done.stdout), (8.685, 10, 12.7, 2.9, 4.9, 3.9), strict=True):
+            self.assertAlmostEqual(got, want)
+
+    def test_starting_risk(self):
+        script = """import { startingBeta } from './site/assets/cost.js';
+          const industry = { beta: 0.9, debtToEquity: 20 }, at = { industry, debt: 20e9, equity: 100e9, margin: 1 };
+          console.log(JSON.stringify([startingBeta(at), startingBeta({ ...at, debt: 0 }), startingBeta({ ...at, equity: 0 }), startingBeta({ ...at, debt: 900e9 }),
+            startingBeta({ ...at, industry: { beta: 0.15, debtToEquity: 80 }, margin: 4 }), startingBeta({ ...at, industry: undefined })]))"""
+        done = subprocess.run(["node", "--input-type=module", "-e", script], cwd=config.ROOT, capture_output=True, text=True, check=True)
+        # With debt, none, the industry's usual debt, far too much, shares no safer than new loans, and no industry known.
+        self.assertEqual(json.loads(done.stdout), [1.0, 0.95, 1.0, 2.0, 0.8, 1.0])
+
+
+class Industries(unittest.TestCase):
+    def test_every_code_and_name_has_one_row(self):
+        self.assertEqual(set(industries.BY_CODE) | set(industries.BY_TICKER) | set(industries._LISTED.values()), set(industries.TABLE))
+        spans = sorted(industries._CODES)
+        for (_, high, a), (low, _, b) in zip(spans, spans[1:]):
+            self.assertLess(high, low, f"{a} and {b} share a code")
+        named = [t for tickers in industries.BY_TICKER.values() for t in tickers.split()]
+        self.assertEqual(len(named), len(set(named)))
+
+    def test_table_agrees_with_itself(self):
+        for row in csv.DictReader((config.ROOT / "pipeline" / "industry_betas.csv").open()):
+            self.assertGreaterEqual(int(row["companies"]), 5)
+            self.assertLessEqual(float(row["business_beta"]), 1.11 * float(row["beta"]), row["industry"])      # taking debt out lowers it
+
+    def test_match(self):
+        self.assertEqual(industries.industry(0, "ZZZZ", "3674")["name"], "Semiconductor")
+        self.assertEqual(industries.industry(89800, "SHW", "5200")["name"], "Chemical (Specialty)")      # on his list, though the SEC says hardware shop
+        self.assertNotIn("chosenHere", industries.industry(89800, "SHW", "5200"))
+        self.assertTrue(industries.industry(1403161, "V", "7389")["chosenHere"])      # he has Visa among lenders
+        self.assertLessEqual(set(industries._LISTED.values()), set(industries.TABLE))
+        self.assertIsNone(industries.industry(0, "ZZZZ", None))
+        self.assertFalse(industries.out_of_date(dt.date(2027, 1, 20)))
+        self.assertTrue(industries.out_of_date(dt.date(2027, 2, 15)))
+
+    def test_reading_his_list(self):
+        cell = lambda column, row, i: f'<c r="{column}{row}" t="s"><v>{i}</v></c>'
+        words = ["Name", "Exchange:Ticker", "Group", "Brown-Forman (NYSE:BF.B)", "NYSE:BF.B", "Beverage (Alcoholic)", "Shell (LSE:SHEL)", "LSE:SHEL", "Semiconductor Equip", "NasdaqGS:LRCX"]
+        rows = [(0, 1, 2), (3, 4, 5), (6, 7, 5), (0, 9, 8)]
+        space = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        book = io.BytesIO()
+        with zipfile.ZipFile(book, "w") as file:
+            file.writestr("xl/sharedStrings.xml", f"<sst {space}>" + "".join(f"<si><t>{w}</t></si>" for w in words) + "</sst>")
+            file.writestr("xl/worksheets/sheet1.xml", f"<worksheet {space}><sheetData>" + "".join(
+                f"<row>{''.join(cell(c, n, i) for c, i in zip('ABC', row))}</row>" for n, row in enumerate(rows, 1)) + "</sheetData></worksheet>")
+        found = industry_list.read(book)
+        self.assertEqual({t: industry for t, (_, industry) in found.items()}, {"BF-B": "Beverage (Alcoholic)", "LRCX": "Semiconductor Equipment"})
 
 
 class KnownIssues(unittest.TestCase):

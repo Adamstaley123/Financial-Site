@@ -30,11 +30,14 @@ python3 -m http.server 8137 --directory dist
 | `pipeline/metrics.py` | Which XBRL tags mean which line item |
 | `pipeline/facts.py` | One value per period: latest filing, splits, fiscal years, fourth quarters |
 | `pipeline/repairs.py`, `from_filings.json` | Fills holes in SEC's data feed, including figures copied by hand from filings |
-| `pipeline/capital.py` | Debt, net debt, return on invested capital and reinvestment |
+| `pipeline/capital.py` | Debt, net debt, return on invested capital, reinvestment and the interest rate on debt |
+| `pipeline/credit.py` | Estimated credit strength, and the share value from the 10-K cover |
+| `pipeline/industries.py`, `industry_betas.csv`, `industry_companies.csv` | Which industry each company belongs to, and how risky that industry's shares have been |
+| `pipeline/industry_list.py` | Rebuilds `industry_companies.csv` from a new copy of the list, once a year |
 | `pipeline/economy.py` | Yields, debt and inflation |
 | `pipeline/validate.py` | Checks that must pass before a build is published |
 | `pipeline/issues.py`, `known-issues/` | Every known gap, company by company |
-| `site/` | The pages. `assets/price-chart.js` is the only file that knows about TradingView |
+| `site/` | The pages. `assets/price-chart.js` is the only file that knows about TradingView, and `assets/cost.js` works out the cost of capital |
 
 `cache/` and `dist/` are never committed.
 
@@ -95,6 +98,17 @@ wrong, so the page has a button to try the other exchange.
   divided by average equity plus net debt. Without operating income, income before tax plus net interest is used. It is blank
   where capital is under 5% of assets.
 - Reinvestment is the growth in invested capital over five years as a share of profit after tax.
+- Return without goodwill takes goodwill off invested capital. The three-year average is three years' profit over three years' capital.
+- The interest rate on debt is the year's interest over average debt. Capitalised interest is added and finance-lease interest
+  taken off where they are tagged. It is blank above 15%, where the interest and the debt do not belong together.
+- Credit strength is this site's own estimate from interest cover over three years, debt / EBITDA, revenue and the worst fall in yearly profit. It is not a rating. The
+  cut-offs are in `credit.py`.
+- The cost of capital is worked out in the browser from assumptions the reader can change, and shown as a range. Shares are valued at
+  the public float that the 10-K cover states, never at a stored price.
+- There are two estimates of what shares cost. One starts from Treasury yields and the risk of the industry's shares. The other adds an extra
+  return for owners to the rate on the company's own new debt, and more of it if profit has been unsteady.
+- The starting risk (beta) in the first is the industry's average with debt taken out, put back for the company's own debt, then moved a third of the
+  way to 1. It is never above 2, nor so low that shares cost less than new debt.
 - None of this applies to banks, brokers, funds, insurers, or others that owe policyholders over 10% of their assets. `PARTIAL_DEBT` in `config.py` lists companies whose finance
   arm's debt is partly missing from the feed.
 - Fourth-quarter EPS is never derived, because quarterly EPS does not add up to the annual figure.
@@ -128,4 +142,8 @@ activity, so the workflow opens an issue after 45 days without a commit.
   changed data as BLS's own, so inflation rates are labelled as calculated here.
 - **Treasury yields**: home.treasury.gov has no explicit reuse statement that we could find. US government
   works are generally not under copyright. We credit Treasury.
+- **Industry risk averages**: Aswath Damodaran, NYU Stern. His [usage rules](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html#rules)
+  say he wants the data widely used and does not require credit. We give it. Checked 28 December 2026. He updates his figures each January. Copy the
+  new table into `industry_betas.csv`, run `python3 -m pipeline.industry_list indname.xlsx` on a new copy of his company list, and change `AS_OF` in
+  `industries.py`. Update `PREMIUM` and `SPREAD` in `site/assets/cost.js` from his home page and bond spreads at the same time. The build warns once they are over a year old.
 - **TradingView**: attribution must stay exactly as the widget draws it. No scraping or storing of prices.

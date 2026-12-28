@@ -140,10 +140,24 @@ details .sheet { max-height: 24rem; overflow: auto; }
 .notes { padding-left: 1.1rem; max-width: 46rem; }
 .notes li { margin-bottom: .5rem; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; }
+.fields { margin: .75rem 0 1rem; }
+.field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .5rem 0; }
+.field label { font-weight: 600; }
+.field p { grid-column: 1 / -1; margin: .1rem 0 0; font-size: .88rem; color: var(--ink-2); }
+.entry { display: inline-grid; grid-template-columns: 6rem 4.2rem; align-items: center; gap: .5rem; }
+.entry input { font: inherit; font-variant-numeric: tabular-nums; text-align: right; width: 100%; color: var(--ink); background: var(--page); border: 1.5px solid var(--ink-2); border-radius: 6px; padding: .3rem .5rem; }
+.entry input:out-of-range { border-color: var(--series-2); }
+table.estimates { margin: .75rem 0 0; }
+.estimates th, .estimates td { white-space: normal; }
+.estimates tbody tr:first-child td { font-weight: 700; font-size: 1.15rem; }
+.estimates tbody tr:nth-child(odd) :is(th, td) { background: var(--band); }
+.verdict { margin: .75rem 0; font-size: 1.05rem; min-height: 4.5em; }
 .filings { list-style: none; padding: 0; margin: .5rem 0; }
 .filings li { padding: .4rem .75rem; display: flex; gap: 1rem; }
 .filings li:nth-child(odd) { background: var(--band); }
 .filings a { min-width: 5rem; }
+.controls label { min-width: 0; max-width: 100%; }
+.controls select { min-width: 0; flex: 0 1 auto; }
 @media (max-width: 52rem) {
   .split, .pair { grid-template-columns: minmax(0, 1fr); }
   #header-search { width: 100%; margin: 0; }

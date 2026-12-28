@@ -10,10 +10,11 @@ import datetime as dt
 import os
 import re
 
-from . import config
+from . import config, industries
 from .metrics import REQUIRED
 
 NEVER_NEGATIVE = ("capex", "assets", "cash", "deposits", "research", "dilutedShares", "dividendPerShare")
+AVERAGED = ("returnOnCapital", "returnOnCapital3", "returnBeforeGoodwill", "rateOnDebt")      # also use the balance sheet before
 FORBIDDEN_KEYS = re.compile(r'"(price|close|marketCap|market_cap|pe|peRatio|priceEarnings)"\s*:', re.I)
 
 
@@ -146,8 +147,12 @@ def blank_doubtful(company: dict) -> None:
             blank(i, "epsDiluted", "dilutedShares")
             removed.setdefault("Earnings per share and share count", []).append(period["label"])
         if checks["sheetMismatch"][i]:
-            blank(i, "assets", "liabilities", "equity", "returnOnEquity", "totalDebt", "netDebt", "investedCapital", "returnOnCapital")
-            blank(i + 1, "returnOnEquity", "returnOnCapital")      # it averages in this year's equity
+            blank(i, "assets", "liabilities", "equity", "returnOnEquity", "totalDebt", "netDebt", "investedCapital", *AVERAGED, "debtToEbitda")
+            blank(i + 1, "returnOnEquity", *AVERAGED)      # it averages in this year's equity
+            for later in (i + 2, i + 3):
+                blank(later, "returnOnCapital3")
+            if i == len(periods) - 1 and company.get("financing"):
+                company["financing"]["strength"] = None
             checks["sheetMismatch"][i] = None
             removed.setdefault("Assets, liabilities and equity", []).append(period["label"])
         eps, shares, cover = values["epsDiluted"][i], values["dilutedShares"][i], checks["coverShares"][i]
@@ -306,4 +311,6 @@ def validate(result: dict, today: dt.date | None = None) -> tuple[list[str], lis
         if company["checked"]:
             errors += company["errors"]
             warnings += company["warnings"]
+    if industries.out_of_date(today):
+        warnings.append(f"the industry averages of {industries.AS_OF} are over a year old. industries.py says where to get new ones")
     return errors, warnings

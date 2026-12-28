@@ -17,7 +17,8 @@ LONG = ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations")
 # The same by kind of borrowing. Tags in one group are names for the same thing.
 LONG_KINDS = (("ConvertibleDebtNoncurrent", "ConvertibleLongTermNotesPayable"), ("SeniorLongTermNotes",), ("LongTermLineOfCredit",),
               ("SecuredLongTermDebt",), ("UnsecuredLongTermDebt",), ("LongTermNotesPayable", "LongTermNotesAndLoans"),
-              ("LongTermLoansPayable", "LongTermLoansFromBank"), ("OtherLongTermDebtNoncurrent",))
+              ("LongTermLoansPayable", "LongTermLoansFromBank"), ("OtherLongTermDebtNoncurrent",),
+              ("JuniorSubordinatedDebentureOwedToUnconsolidatedSubsidiaryTrustNoncurrent", "JuniorSubordinatedLongTermNotes", "SubordinatedLongTermDebt"))
 DUE = ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent")
 DUE_KINDS = (("ConvertibleDebtCurrent", "ConvertibleNotesPayableCurrent"), ("SeniorNotesCurrent",), ("LinesOfCreditCurrent",),
              ("SecuredDebtCurrent",), ("UnsecuredDebtCurrent",), ("NotesPayableCurrent", "NotesAndLoansPayableCurrent"),
@@ -62,6 +63,14 @@ HOLDINGS = ("AvailableForSaleSecuritiesDebtSecurities", "DebtSecuritiesAvailable
 
 POLICIES = ("LiabilityForFuturePolicyBenefits", "PolicyholderContractDeposits", "PolicyholderAccountBalance", "SeparateAccountsLiability")
 CLAIMS = "LiabilityForClaimsAndClaimsAdjustmentExpense"
+
+DEPRECIATION = ("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization")
+LEASE_INTEREST = ("FinanceLeaseInterestExpense", "InterestExpenseLesseeAssetsUnderCapitalLease")
+CAPITALISED = ("InterestCostsCapitalized", "InterestCostsCapitalizedAdjustment", "InterestCostsIncurredCapitalized", "InterestPaidCapitalized")
+WRITE_DOWNS = (("GoodwillAndIntangibleAssetImpairment",), ("AssetImpairmentCharges",), ("ImpairmentOfLongLivedAssetsHeldForUse",),
+               ("GoodwillImpairmentLoss", "ImpairmentOfIntangibleAssetsIndefinitelivedExcludingGoodwill", "ImpairmentOfIntangibleAssetsFinitelived"))
+FEWEST_YEARS = 6      # shorter histories may simply have missed the bad years
+TOO_HIGH = 15      # percent. A rate above this means that the interest and the debt do not belong together.
 
 US_TAX = 0.21
 CLOSE = 0.05
@@ -220,7 +229,7 @@ class Books:
         if long and x[long]:
             lines = make(long)
             by_kind = kinds(LONG_KINDS)
-            extra = [t for t in by_kind if x[t] > x[long]]      # too large to be inside that line
+            extra = [t for t in by_kind if x[t] > x[long] * 1.01]      # too large to be inside that line
             if not current.parts and x.get(NEXT_YEAR, 0) > 0.02 * x[long] and not any(_near(x[long], x[t]) for t in totals):
                 current = make(NEXT_YEAR)
             found = lines + current
@@ -338,6 +347,79 @@ class Books:
     def interest_earned(self, start: str, end: str) -> float:
         return max((v for _, v, _ in self._flows(INTEREST_EARNED, start, end)), default=0)
 
+    def goodwill(self, end: str) -> float | None:
+        """What was paid for other companies above the value of what they owned. None if a filing leaves it unclear."""
+        if not (sheet := self._sheet(end)):
+            return None
+        if "Goodwill" in sheet[1]:
+            return sheet[1]["Goodwill"]
+        near = [self._sheet(e)[1].get("Goodwill") for e in self._sheets if abs((date(e) - date(end)).days) < 380]
+        return None if any(near) else 0.0
+
+    def depreciation(self, start: str, end: str) -> float | None:
+        """Depreciation and amortisation for the year, from the total if it is one."""
+        one = lambda *tags: next((v for _, v, _ in self._flows(tags, start, end)), None)
+        total = max((v for _, v, _ in self._flows(DEPRECIATION, start, end)), default=None)
+        wear = one("Depreciation")
+        apart = None if wear is None else wear + (one("AmortizationOfIntangibleAssets") or 0)
+        if total is None or wear and total < 0.98 * wear:
+            return apart
+        return total
+
+    def written_down(self, start: str, end: str) -> float:
+        """One-off cuts to the value of assets. They lower profit, but no cash leaves."""
+        found = {tag: v for group in WRITE_DOWNS for tag in group for _, v, _ in self._flows((tag,), start, end)[:1]}
+        return max(0, *(sum(found.get(tag, 0) for tag in group) for group in WRITE_DOWNS))
+
+    def leases(self, end: str, debt: Sum | None) -> float:
+        """Finance leases that the company does not count in its debt. Caesars' largest one is only in the part due after a year."""
+        if not (sheet := self._sheet(end)) or not debt or any("CapitalLease" in tag for tag, _ in debt.parts):
+            return 0.0
+        return max(sheet[1].get("FinanceLeaseLiability", 0), sheet[1].get("FinanceLeaseLiabilityCurrent", 0) + sheet[1].get("FinanceLeaseLiabilityNoncurrent", 0))
+
+    def rate(self, start: str, end: str, opening: str, first: Sum | None, last: Sum | None) -> dict | None:
+        """A year's interest as a share of average debt, in percent. `first` is the debt at `opening`, the year end before, and `last` at `end`."""
+        cost = self.interest(start, end)
+        if not cost or not cost.value or not first or not last or not first.value or not last.value:
+            return None
+        one = lambda tags: next((v for _, v, _ in self._flows(tags, start, end) if v > 0), 0)
+        parts, interest = [["Interest expense", cost.value]], cost.value
+        # 3M's total includes interest on legal settlements. A figure for debt alone is better, if it is not just one loan's.
+        alone = one(("InterestExpenseDebt",)) if not one(("InterestExpenseShortTermBorrowings",)) else 0
+        only_debt = 0.4 * interest <= alone < interest
+        if only_debt:
+            parts, interest = [["Interest expense on debt", alone]], alone
+        # Interest on a building or a rig still being built goes into its cost, but it is paid all the same.
+        incurred = one(("InterestCostsIncurred",))
+        added = incurred - interest if incurred >= interest else 0 if cost.parts[0][0] == "InterestExpenseDebt" else one(CAPITALISED)
+        if added > 0.005 * interest:
+            interest += added
+            parts.append(["Interest added to the cost of assets", added])
+        between = [self.debt(start, e) for e in self._sheets if max(opening, start) < e < end]
+        debts = [d.value for d in (first, *between, last) if d]
+        average, extra, lease = sum(debts) / len(debts), 0, 0
+        if not any("CapitalLease" in tag for tag, _ in last.parts):
+            if only_debt:
+                pass
+            elif lease := one(LEASE_INTEREST):
+                if lease < interest:
+                    interest -= lease
+                    parts.append(["Interest on finance leases", -lease])
+            else:
+                extra = (self.leases(opening, first) + self.leases(end, last)) / 2
+        # Microsoft adds interest to the cost of its data centres without tagging how much. The cash paid gives it away.
+        paid = one(INTEREST_PAID)
+        if lease and interest < 0.5 * (paid - lease if paid > lease else paid):
+            return None
+        parts.append(["Average debt", average])
+        if extra > 0.05 * average:
+            average += extra
+            parts.append(["Average finance leases", extra])
+        value = round(interest / average * 100, 2)
+        if lease and value < 1:
+            return None      # next to nothing is left once the leases are taken off, so some interest is missing
+        return {"v": value, "derived": "interest / debt", "parts": parts} if value > 0 else None
+
     def invested(self, start: str, end: str) -> tuple[Sum | None, Sum | None, Sum | None]:
         """(debt, net debt, invested capital) at `end`."""
         debt, cash, equity = self.debt(start, end), self.cash(end), self.equity(end)
@@ -392,19 +474,25 @@ def _spells(years: list, joined) -> list[int]:
 LABELS = {
     "totalDebt": ("Total debt", "USD"), "netDebt": ("Net debt", "USD"), "interestExpense": ("Interest expense", "USD"),
     "interestCover": ("Interest cover", "times"), "investedCapital": ("Invested capital", "USD"),
-    "returnOnCapital": ("Return on invested capital", "percent"),
+    "returnOnCapital": ("Return on invested capital", "percent"), "returnOnCapital3": ("Return on invested capital, 3-year average", "percent"),
+    "returnBeforeGoodwill": ("Return on invested capital, without goodwill", "percent"),
+    "rateOnDebt": ("Interest rate on debt", "percent"), "debtToEbitda": ("Debt / EBITDA", "times"),
 }
 OPERATING, WORKED_OUT = "Operating income", "Income before tax plus net interest"
 
 
-def measure(books: Books, every_year: list, shown: int, operating: dict[str, float], net_income: dict[str, float], joined) -> tuple[dict, dict | None]:
-    """The yearly rows for the last `shown` years, and how much was reinvested over the last five.
+def measure(books: Books, every_year: list, shown: int, operating: dict[str, float], net_income: dict[str, float], joined) -> tuple[dict, dict | None, dict]:
+    """The yearly rows for the last `shown` years, how much was reinvested over the last five, and the newest year's debt burden.
 
     `operating` and `net_income` are by year end. `joined` says whether one year follows on from another.
     """
     years = every_year[-shown - 1:]      # the first year needs the balance sheet before it
     # One definition of profit throughout, or a change of definition would look like a change in the business.
     tagged = sum(y.end in operating for y in years[-5:]) >= min(3, len(years[-5:]))
+    # Sherwin-Williams and SLB no longer report operating income, so all their years use the other definition.
+    newest = years[-1]
+    if tagged and newest.end not in operating and books.pretax(newest.start, newest.end) is not None and books.interest(newest.start, newest.end):
+        tagged = False
     profits, sheets, costs = [], [], []
     for year in years:
         debt, net, invested = books.invested(year.start, year.end)
@@ -420,6 +508,7 @@ def measure(books: Books, every_year: list, shown: int, operating: dict[str, flo
     usable = [s[2] if books.useful(s[2], y.end) else None for s, y in zip(sheets, years)]
     runs = _spells(years, joined)
     rows: dict[str, list] = {k: [] for k in LABELS}
+    cuts: list[float] = []
     for i, year in enumerate(years):
         debt, net, invested = sheets[i]
         cost, profit = costs[i], profits[i]
@@ -431,7 +520,66 @@ def measure(books: Books, every_year: list, shown: int, operating: dict[str, flo
                                       "parts": [[profit.how, profit.before], ["Interest expense", cost.value]]} if covered else None)
         rows["investedCapital"].append(_point(invested, "equity plus net debt"))
         rows["returnOnCapital"].append(_return(profit, usable[i - 1], usable[i], "return on capital") if runs[i] > 1 else None)
-    return {k: v[-shown:] for k, v in rows.items()}, _reinvested(years, runs[-1], profits, [s[2] for s in sheets])
+        rows["returnOnCapital3"].append(_three_years(profits, usable, i) if runs[i] > 3 else None)
+        rows["returnBeforeGoodwill"].append(_without_goodwill(books, profit, years, usable, i) if runs[i] > 1 else None)
+        rate = books.rate(year.start, year.end, years[i - 1].end, sheets[i - 1][0], debt) if runs[i] > 1 else None
+        rows["rateOnDebt"].append(rate if rate and rate["v"] <= TOO_HIGH else None)
+        worn = books.depreciation(year.start, year.end)
+        cut = books.written_down(year.start, year.end)
+        ebitda = profit.before + worn + cut if profit and worn is not None else None
+        cuts.append(cut)
+        owes = debt and debt.value > 0 and ebitda
+        leases = books.leases(year.end, debt)
+        leases = leases if owes and leases > CLOSE * debt.value else 0
+        rows["debtToEbitda"].append({"v": round((debt.value + leases) / ebitda, 1), "derived": "debt / EBITDA", "parts": [["Total debt", debt.value],
+                                     *([["Finance leases", leases]] if leases else []), [profit.how, profit.before],
+                                     ["Depreciation and amortisation", worn], *([["Write-downs of assets", cut]] if cut else [])]} if owes and ebitda > 0 else None)
+    burden = {"debt": debt.value if debt else None, "leverage": None if not owes else (debt.value + leases) / ebitda if ebitda > 0 else -1.0,
+              "leases": books.leases(years[-1].end, debt), "doubtful": bool(rate) and rate["v"] > TOO_HIGH}
+    recent = [(p.before + cut, c.value) for p, c, cut in list(zip(profits, costs, cuts))[-min(3, runs[-1]):] if p and c and c.value > 0]
+    burden["cover"] = sum(p for p, _ in recent) / sum(c for _, c in recent) if recent and profits[-1] and costs[-1] and costs[-1].value > 0 else None
+    burden["earns"] = profits[-1].before + cuts[-1] > 0 if profits[-1] else None
+    burden["worstFall"] = _worst_fall([(y, p.before + cut if p else None) for y, p, cut in list(zip(years, profits, cuts))[-runs[-1]:]])
+    return {k: v[-shown:] for k, v in rows.items()}, _reinvested(years, runs[-1], profits, [s[2] for s in sheets]), burden
+
+
+def _worst_fall(profits: list) -> dict | None:
+    """The deepest fall in yearly profit from an earlier high, in percent. Over 100 means that it turned into a loss."""
+    known = [(year, profit) for year, profit in profits if profit is not None]
+    if len(known) < FEWEST_YEARS:
+        return None
+    worst, high = {"fall": 0.0, "years": len(known)}, known[0]
+    for year, profit in known[1:]:
+        if profit > high[1]:
+            high = (year, profit)
+        elif high[1] > 0 and (fall := (high[1] - profit) / high[1] * 100) > worst["fall"]:
+            worst = {"fall": round(fall, 1), "years": len(known), "from": f"FY{high[0].label}", "to": f"FY{year.label}"}
+    return worst if high[1] > 0 else {"fall": None, "years": len(known)}      # it never made a profit, so there is nothing to fall from
+
+
+def _three_years(profits: list, capital: list, i: int) -> dict | None:
+    """Three years' profit over three years' capital, which one odd year moves less."""
+    if None in profits[i - 2:i + 1] or None in capital[i - 3:i + 1]:
+        return None
+    earned = sum(p.after for p in profits[i - 2:i + 1])
+    used = sum((capital[j - 1].value + capital[j].value) / 2 for j in (i - 2, i - 1, i))
+    return {"v": round(earned / used * 100, 2), "derived": "return on capital, three years",
+            "parts": [["Operating profit after tax, yearly average", earned / 3], ["Average invested capital", used / 3]]}
+
+
+def _without_goodwill(books: Books, profit: Profit | None, years: list, capital: list, i: int) -> dict | None:
+    """What the business earns on its own assets, whatever was paid to buy them. Blank for a company without goodwill."""
+    if not profit or not capital[i - 1] or not capital[i]:
+        return None
+    paid = [books.goodwill(years[j].end) for j in (i - 1, i)]
+    if None in paid or not any(paid):
+        return None
+    left = [Sum(capital[j].value - g, (), "") for j, g in zip((i - 1, i), paid)]
+    if not all(books.useful(c, years[j].end) for j, c in zip((i - 1, i), left)):
+        return None
+    average, goodwill = sum(c.value for c in left) / 2, sum(paid) / 2
+    return {"v": round(profit.after / average * 100, 2), "derived": "return on capital without goodwill",
+            "parts": [["Operating profit after tax", profit.after], ["Average invested capital", average + goodwill], ["Less average goodwill", -goodwill]]}
 
 
 def _reinvested(years: list, run: int, profits: list, capital: list) -> dict | None:
@@ -444,9 +592,17 @@ def _reinvested(years: list, run: int, profits: list, capital: list) -> dict | N
     added, more = last - first, profits[-1].after - profits[-span - 1].after
     # Dividing by next to nothing would give a wild figure.
     meaningful = first > 0 and added > 0.1 * first
+
+    def delayed(by: int) -> float | None:
+        """The same rise in profit, over the capital added in the five years that ended `by` years sooner."""
+        if span < 5 or run - 1 < span + by or not (a := capital[-span - 1 - by]) or not (b := capital[-1 - by]):
+            return None
+        if a.value <= 0 or b.value - a.value <= 0.1 * a.value or abs(more) > b.value - a.value:
+            return None
+        return round(more / (b.value - a.value) * 100, 1)
     return {"from": f"FY{years[-span - 1].label}", "to": f"FY{years[-1].label}", "years": span, "profit": round(earned), "added": round(added),
             "moreProfit": round(more), "share": round(added / earned * 100, 1) if earned > 0 else None,
-            "returnOnAdded": round(more / added * 100, 1) if meaningful else None}
+            "returnOnAdded": round(more / added * 100, 1) if meaningful else None, "afterOneYear": delayed(1), "afterTwoYears": delayed(2)}
 
 
 def measure_quarters(books: Books, quarters: list, shown: int, operating: list, tax_rate) -> dict:

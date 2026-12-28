@@ -8,7 +8,7 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
-from . import capital, config, economy, repairs, symbols, universe, validate
+from . import capital, config, credit, economy, industries, repairs, symbols, universe, validate
 from .facts import Company, Fact, Gap, Year, cover_shares, date, fiscal_years, follows, merge, published_years, quarters
 from .fetch import known_exchanges
 from .metrics import HELPERS, NET_INTEREST, kind_for_sic, metrics_for
@@ -237,13 +237,24 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
         quarterly["revenue"] = [_bank_revenue(*parts) for parts in zip(
             quarterly["revenue"], quarterly["netInterestIncome"], quarterly["noninterestIncome"])]
 
-    reinvested = None
+    reinvested, financing, leases = None, None, []
     books = capital.Books(raw, config.NOT_ON_SHEET.get(entry["ticker"], ())) if kind == "general" and years and entry["ticker"] not in config.PARTIAL_DEBT \
         and not capital.is_financial(submissions.get("sic")) else None
     if books and not books.insures(submissions.get("sic")):
         by_end = lambda metric: {y.end: p["v"] for y, p in zip(years, annual[metric]) if p}
-        rows, reinvested = capital.measure(books, every_year, len(years), by_end("operatingIncome"), by_end("netIncome"), follows)
+        rows, reinvested, burden = capital.measure(books, every_year, len(years), by_end("operatingIncome"), by_end("netIncome"), follows)
         annual.update(rows)
+        sales = annual["revenue"][-1]
+        strength = None if burden["doubtful"] else credit.strength(burden["debt"], burden["cover"], burden["leverage"], sales and sales["v"], submissions.get("sic"),
+                                                                       burden["worstFall"], burden["earns"])
+        financing = {"strength": strength, "worstFall": burden["worstFall"], "steadiness": credit.steadiness(burden["worstFall"]),
+                     "publicFloat": credit.public_float(raw, years[-1].start, years[-1].end, (annual["assets"][-1] or {"v": None})["v"]),
+                     "paysTax": books.tax_rate(years[-1].start, years[-1].end, by_end("netIncome").get(years[-1].end)) > 0,
+                     "industry": industries.industry(entry["cik"], entry["ticker"], submissions.get("sic"))}
+        if burden["debt"] and burden["leases"] > 0.25 * burden["debt"]:
+            financing["leasesApart"] = True
+            leases.append(f"It also owes {_money(burden['leases'])} on finance leases, which its balance sheet keeps apart from debt. Debt, return on "
+                          "capital and cost of capital leave those leases out, which makes the return look higher. Debt / EBITDA and the credit estimate count them.")
         if any(annual["operatingIncome"][-3:]):
             def tax_rate(end: str) -> float:
                 year = next((y for y in years if y.start <= end <= y.end), years[-1])
@@ -306,15 +317,19 @@ def build_company(entry: dict, registrants: list[dict], fact_files: list[dict], 
                    "values": annual},
         "quarterly": {"periods": [{"label": l, "start": s, "end": e} for l, s, e, _ in all_quarters],
                       "values": quarterly},
-        **({"reinvested": reinvested} if reinvested else {}),
+        **({"reinvested": reinvested} if reinvested else {}), **({"financing": financing} if financing else {}),
         "splits": [{"ratio": s.ratio, "after": s.after, "by": s.by} for s in company.splits],
-        "notes": [*config.NOTES.get(entry["ticker"], []), *gap_notes], "restated": restated, "absent": absent,
+        "notes": [*config.NOTES.get(entry["ticker"], []), *gap_notes, *leases], "restated": restated, "absent": absent,
         "sources": {accn: {"form": form, "filed": filed, "url": filing_url(owner[accn], accn)}
                     for accn, (form, filed) in sorted(details.items())},
         "filings": [f for f in filings if f["form"] in REPORT_FORMS][:8],
         "notices": [f for f in filings if f["form"] in NOTICE_FORMS][:6],
         "_checks": checks,
     }
+
+
+def _money(value: float) -> str:
+    return f"${value / 1e9:.1f} billion" if value >= 1e9 else f"${value / 1e6:.0f} million"
 
 
 COLUMNS = ("ticker", "name", "sector", "yearEnd", "revenue", "netIncome", "netMargin")
@@ -391,8 +406,9 @@ def build() -> dict:
     _write(data / "search.json", _compact([[r["ticker"], r["name"], *r["also"]] for r in rows]))
     econ = economy.build(config.CACHE / "economy")
     _write(data / "economy.json", _compact(econ))
+    curve = econ["yields"]["latest"]
     _write(data / "build.json", _compact({"built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                                          "companies": len(rows)}))
+                                          "companies": len(rows), "treasury10": {"date": curve["date"], "rate": curve["curve"]["10Y"]}}))
     return {"companies": results, "economy": econ, "bulk": Store(sec).bulk}
 
 
